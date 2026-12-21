@@ -42,19 +42,11 @@ export function isEffortToken(value) {
   return typeof value === 'string' && EFFORT_TOKEN_PATTERN.test(value);
 }
 
-// Per-role runtime knobs that are not part of the shipped preset document.
-// `temperature` is a role trait (the personas assume it). `maxTokens` is
-// deliberately absent: an output cap is a property of the model, not of the
-// role, and a role-specific default silently broke whenever the session or a
-// pinned model had a smaller limit. Roles inherit the session's cap, and a
-// pinned route uses the target model's own default unless the user sets one.
-const RUNTIME_DEFAULTS = {
-  oracle: { temperature: 0.1 },
-  designer: { temperature: 0.7 },
-  fixer: { temperature: 0.2 },
-  explorer: { temperature: 0.1 },
-  'fast-generic': { temperature: 0.1 },
-};
+// Per-role runtime defaults are intentionally empty: neither `temperature` nor
+// `maxTokens` is a role trait — both belong to the model (reasoning models such
+// as Kimi K2/K3 and OpenAI o-series reject non-default temperatures, and output
+// caps vary by model). Roles omit both unless the user sets them explicitly.
+const RUNTIME_DEFAULTS = Object.freeze({});
 
 const TOOL_NAMES = new Set([
   'read', 'write', 'edit', 'apply_patch', 'read_image', 'glob', 'grep', 'bash', 'pwsh',
@@ -65,7 +57,7 @@ const TOOL_NAMES = new Set([
   // what lets a user deny or allow them explicitly.
   'subagent', 'subagent_fork', 'subagent_oracle', 'subagent_designer',
   'subagent_fixer', 'subagent_explorer', 'subagent_fast_generic',
-  'subagent_result', 'send_message', 'interrupt_agent', 'list_agents',
+  'send_message', 'interrupt_agent', 'list_agents',
   'wait_agent', 'workflow',
 ]);
 
@@ -335,8 +327,8 @@ export { PROFILE_SNAPSHOT_NAME, RUNTIME_DEFAULTS, TOOL_NAMES };
 
 /**
  * The effective defaults for one role in the effective preset: the shipped
- * role entry merged with the runtime temperature/maxTokens floor and with any
- * user override. Row wrappers use it to fill what the configuration omitted.
+ * role entry merged with any user override. Neither `temperature` nor
+ * `maxTokens` ships a role default — both belong to the model.
  * @param roleId - one of ROLE_IDS.
  * @returns the merged role document, or undefined for an unknown role.
  */

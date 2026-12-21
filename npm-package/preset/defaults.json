@@ -4,8 +4,6 @@
   "presets": {
     "my-dsh-normal": {
       "orchestrator": {
-        "effort": "max",
-        "mcps": [],
         "skills": [
           "*"
         ]
@@ -16,10 +14,6 @@
           "edit",
           "apply_patch",
           "write",
-          "job_kill",
-          "job_list",
-          "job_output",
-          "todo_write",
           "ask_user_question",
           "subagent",
           "subagent_fork",
@@ -28,7 +22,6 @@
           "subagent_fixer",
           "subagent_explorer",
           "subagent_fast_generic",
-          "subagent_result",
           "send_message",
           "interrupt_agent",
           "list_agents",
@@ -43,10 +36,6 @@
       "designer": {
         "enabled": true,
         "deny": [
-          "job_kill",
-          "job_list",
-          "job_output",
-          "todo_write",
           "ask_user_question",
           "subagent",
           "subagent_fork",
@@ -55,7 +44,6 @@
           "subagent_fixer",
           "subagent_explorer",
           "subagent_fast_generic",
-          "subagent_result",
           "send_message",
           "interrupt_agent",
           "list_agents",
@@ -68,10 +56,6 @@
       "fixer": {
         "enabled": true,
         "deny": [
-          "job_kill",
-          "job_list",
-          "job_output",
-          "todo_write",
           "ask_user_question",
           "subagent",
           "subagent_fork",
@@ -80,7 +64,6 @@
           "subagent_fixer",
           "subagent_explorer",
           "subagent_fast_generic",
-          "subagent_result",
           "send_message",
           "interrupt_agent",
           "list_agents",
@@ -96,10 +79,6 @@
           "edit",
           "apply_patch",
           "write",
-          "job_kill",
-          "job_list",
-          "job_output",
-          "todo_write",
           "ask_user_question",
           "subagent",
           "subagent_fork",
@@ -108,7 +87,6 @@
           "subagent_fixer",
           "subagent_explorer",
           "subagent_fast_generic",
-          "subagent_result",
           "send_message",
           "interrupt_agent",
           "list_agents",
@@ -124,10 +102,6 @@
           "edit",
           "apply_patch",
           "write",
-          "job_kill",
-          "job_list",
-          "job_output",
-          "todo_write",
           "ask_user_question",
           "subagent",
           "subagent_fork",
@@ -136,7 +110,6 @@
           "subagent_fixer",
           "subagent_explorer",
           "subagent_fast_generic",
-          "subagent_result",
           "send_message",
           "interrupt_agent",
           "list_agents",

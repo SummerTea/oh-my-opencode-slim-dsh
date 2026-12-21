@@ -73,7 +73,7 @@ test('named composition identity reaches all config consumers only', () => {
   const definition = namedDefinition({}, 'profile-test', { displayName: 'Test', config: {} });
   const rows = definition.plugins.flatMap(row => row.group ? row.config : [row]);
   const consumers = rows.filter(row => /(?:roles|role-mcp|subagent-roles|role-composition)\.js$/.test(row.name ?? ''));
-assert.equal(rows.some(row => row.id === 'omds-bundled-skills' || /bundled-skills\.js$/.test(row.name ?? '')), false);
+assert.equal(rows.some(row => row.id === 'omds-bundled-skills' || /bundled-skills\.js$/.test(row.name ?? '')), true);
   assert.ok(consumers.length > 0);
   for (const row of consumers) assert.equal(row.config.profileId, 'profile-test');
   // The role composition is a security boundary: under a named profile it must

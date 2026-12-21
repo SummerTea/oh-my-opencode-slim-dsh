@@ -50,9 +50,9 @@ node --expose-internals test/host-smoke.cjs               # also role-compositio
 ## Host-version gate
 
 `engines.dsh` is `>=0.2.0-rc.2 <0.4.0-0`; the runtime gate lives in `npm-package/lib/host-version.js`.
-Prerelease admission is a **per-core allowlist** (`ADMITTED_PRERELEASE_CORES`), not npm's implicit rule.
-A new higher-prerelease core (e.g. `0.3.1-rc.1`) is refused until a release adds its core after
-verification; record tested builds in `VERIFIED_HOST_VERSIONS`. The 0.4 line is a separate review.
+Admission covers `[0.2.0-rc.2, 0.4.0-0)` including prereleases (matching DSH's `includePrerelease: true`).
+Hosts older than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open,
+relying on runtime capability checks. Record tested builds in `VERIFIED_HOST_VERSIONS`.
 
 ## Hard-won constraints (don't regress)
 
@@ -61,6 +61,9 @@ verification; record tested builds in `VERIFIED_HOST_VERSIONS`. The 0.4 line is 
 - **No role ships a `maxTokens` default.** Output cap belongs to the model: followed role uses the
   session cap, a pinned route uses the model default, an explicit value is clamped. Do not reintroduce
   per-role token budgets.
+- **No role or orchestrator ships a `temperature` default.** Temperature belongs to the model
+  (reasoning models such as Kimi K2/K3 and OpenAI o-series reject non-default temperatures); omit
+  unless explicitly configured by the user.
 - Configuration precedence: `OH_MY_DSH_SLIM_CONFIG` file > the active named preset's persisted document
   (or a legacy `profile.json` beside the mount) > bundled defaults.
 

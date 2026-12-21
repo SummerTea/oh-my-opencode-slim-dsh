@@ -32,7 +32,7 @@
 // the real runtime instance (so \`this\` inside the called method is the real one).
 
 import { hostImport } from './bridge.js';
-import { patchRoleTool, patchRoleSection } from './role-wording.js';
+import { patchRoleTool } from './role-wording.js';
 import { loadConfig, roleDefaults, bindProfileContext } from './config.js';
 import { roleHasSkills } from './role-skills.js';
 
@@ -405,23 +405,6 @@ export function patchedContext(ctx, seen, wanted, agents = new WeakMap()) {
   };
   const runtime = typeof ctx.get === 'function' ? ctx.get('tools') : ctx.tools;
   if (runtime === undefined || runtime === null) return ctx;
-  const wordingOptions = () => {
-    const config = wanted.stock ?? wanted.config ?? {};
-    const subagents = config.provider === undefined ? undefined : (typeof ctx.get === 'function' ? ctx.get('subagents') : ctx.subagents);
-    return { ...config, toolName: wanted.toolName, description: wanted.description,
-      mcps: wanted.mcps ?? [],
-      schedulable: seen.schedulable,
-      named: seen.named,
-      inheritsParentContext: subagents?.getProvider?.(config.provider)?.inheritsParentContext === true,
-    };
-  };
-  const promptProxy = service => !service || typeof service !== 'object' ? service : new Proxy(service, {
-    get(target, property) {
-      if (property === 'section') return section => target.section(patchRoleSection(section, wordingOptions()));
-      const value = Reflect.get(target, property);
-      return typeof value === 'function' ? value.bind(target) : value;
-    },
-  });
   const wrapper = {
     get(target, property, receiver) {
       if (property !== 'register') {
@@ -434,12 +417,7 @@ export function patchedContext(ctx, seen, wanted, agents = new WeakMap()) {
           return Reflect.apply(target.register, target, [definition]);
         }
         seen.patched = true;
-        // Shape facts used by the wording: 0.2.0 exposes run_in_background,
-        // 0.2.1 does not; 0.2.2-rc.2+ exposes `name` and returns an agent name
-        // rather than a UUID. No version branch is needed anywhere else.
-        seen.schedulable = Boolean(tool.parameters && 'run_in_background' in tool.parameters);
-        seen.named = Boolean(tool.parameters && 'name' in tool.parameters);
-        const patched = patchRoleTool(tool, wordingOptions());
+        const patched = patchRoleTool(tool, { toolName: wanted.toolName, description: wanted.description });
         // The role id must survive into `subagent/descriptor.label`: it is the
         // single identity signal that works for a live child and a cold resume
         // alike (agent/created reads the descriptor before the first request).
@@ -457,12 +435,10 @@ export function patchedContext(ctx, seen, wanted, agents = new WeakMap()) {
   return new Proxy(ctx, {
     get(target, property, receiver) {
       if (property === 'tools') return new Proxy(runtime, wrapper);
-      if (property === 'systemPrompt') return promptProxy(target.get?.('systemPrompt') ?? target.systemPrompt);
       if (property === 'inject') return (dependencies, callback) => target.inject(dependencies,
         (scope, config) => callback(patchedContext(scope, seen, wanted, agents), config));
       if (property === 'get') return (serviceName, ...args) => {
         const service = target.get(serviceName, ...args);
-        if (serviceName === 'systemPrompt') return promptProxy(service);
         if (serviceName === 'tools') return !service || typeof service !== 'object' ? service : new Proxy(service, wrapper);
         if (serviceName !== 'agents' || !service) return service;
         return new Proxy(service, {

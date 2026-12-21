@@ -41,14 +41,6 @@ const DIVERGENCES = [
     // have nothing to diverge from.
     when: (hostRow, ownRow) => hostRow.config?.applyPatch !== undefined && ownRow.config?.applyPatch === undefined,
   },
-  {
-    id: 'tool-subagent-control',
-    reason: 'the host base disables interrupt_agent from 0.2.2-rc.2 with interrupt:false, and '
-      + 'earlier verified lines expose no interrupt key at all. The preset orchestrator contract '
-      + '(persona and the early-close ledger) explicitly uses interrupt_agent, and the package still '
-      + 'defaults it on, so the preset declares interrupt:true in every line — a deliberate '
-      + 'capability divergence from the stock default-off.',
-  },
 ];
 
 /**
@@ -59,7 +51,6 @@ const DIVERGENCES = [
  * tool-plugin-manager) are the host's own default-off and need no entry here.
  */
 const ABSENCES = [
-  { id: 'command-goal', reason: 'the /goal command stays off; the goal tools themselves are composed' },
   { id: 'tool-subagent', reason: 'generic spawn stays off; only the five specialist role tools are exposed' },
   { id: 'tool-subagent-fork', reason: 'fork stays off; only the five specialist role tools are exposed' },
   { id: 'tool-workflow', reason: 'the workflow engine stays off, as in the 0.5.3 agent plane' },

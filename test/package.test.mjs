@@ -151,8 +151,8 @@ test('the bundled defaults reach every role without a user config file', async (
   const config = await import(pathToFileURL(join(root, 'npm-package', 'preset', 'config.js')).href);
   // defaults.json is a full document of the same shape as a user config, and its
   // own presets[<name>] table is the lowest-priority channel. Reading only the
-  // user document dropped every shipped role setting and left the RUNTIME_DEFAULTS
-  // floor, so a fresh install delegated with no provider and no model at all.
+  // user document dropped every shipped role setting (defaults.json), so a
+  // fresh install lost its shipped deny/skill rules.
   const previous = {
     OH_MY_DSH_SLIM_CONFIG: process.env.OH_MY_DSH_SLIM_CONFIG,
     OH_MY_DSH_SLIM_PROFILE_DIR: process.env.OH_MY_DSH_SLIM_PROFILE_DIR,
@@ -175,6 +175,8 @@ test('the bundled defaults reach every role without a user config file', async (
       assert.equal(role.provider, undefined, roleId + ': no shipped provider (inherits the session model)');
       assert.equal(role.model, undefined, roleId + ': no shipped model (inherits the session model)');
       assert.equal(role.effort, undefined, roleId + ': no shipped effort (follows the session effort)');
+      assert.equal(role.temperature, undefined, roleId + ': no shipped temperature (follows the model default)');
+      assert.equal(role.maxTokens, undefined, roleId + ': no shipped maxTokens (follows the model default)');
     }
     assert.deepEqual(loaded.roles.oracle.mcps, []);
     assert.deepEqual(loaded.roles.explorer.mcps, []);

@@ -51,7 +51,6 @@ function roleRow(roleId, toolId, persona) {
     config: {
       provider: 'spawn',
       backgroundMode: 'continuable',
-      maxDepth: 1,
       definition: { roleId, persona },
     },
   };
@@ -253,6 +252,7 @@ export const plugins = [
     config: { prefix: PERSONA, suffix: SUFFIX },
   },
   { id: 'agent-instructions', name: '@deepseek-ai/dsh-agent-instructions', config: { maxBytes: 65536 } },
+  { id: 'time-context', name: '@deepseek-ai/dsh-time-context' },
   // The shell tools differ per platform, and the row the host plane disables is
   // the one that cannot start here, so each is gated by its own platform.
   { id: 'tool-bash', name: '@deepseek-ai/dsh-tool-bash', disabled: js("process.platform === 'win32'") },
@@ -260,6 +260,8 @@ export const plugins = [
   { id: 'tool-fs', name: '@deepseek-ai/dsh-tool-fs' },
   { id: 'tool-fs-search', name: '@deepseek-ai/dsh-tool-fs-search', config: { sampleOverCapGlobResults: false } },
   { id: 'tool-jobs', name: '@deepseek-ai/dsh-tool-jobs' },
+  { id: 'tool-schedule', name: '@deepseek-ai/dsh-tool-schedule' },
+  { id: 'command-goal', name: '@deepseek-ai/dsh-command-goal' },
   { id: 'tool-goal', name: '@deepseek-ai/dsh-tool-goal' },
   // Plan mode owns a service of its own, so it lives in its own realm.
   {
@@ -299,22 +301,15 @@ export const plugins = [
     group: true,
     isolate: { workflowEngine: true },
     config: [
-      // 0.2.2-rc.2 turned the host base's own row to interrupt:false. The
-      // orchestrator contract here (persona + early-close ledger) is written
-      // around interrupt_agent, and the package still defaults the tool on, so
-      // the preset declares that intent instead of inheriting the stock
-      // default-off. audits/host-row-audit lists the divergence.
-      { id: 'tool-subagent-control', name: '@deepseek-ai/dsh-tool-subagent-control', config: { interrupt: true } },
+      // Matches DSH host base (interrupt: false).
+      { id: 'tool-subagent-control', name: '@deepseek-ai/dsh-tool-subagent-control', config: { interrupt: false } },
       { id: 'tool-subagent-list-agents', name: '@deepseek-ai/dsh-tool-subagent-control/list-agents' },
       ...roleRows,
       // DSH 0.2.1 rejects persona/toolFilter in a role row's config, so the
       // role's persona and tool surface are applied to the child scope here.
       // One listener per composition; identity comes from descriptor.label.
       { id: 'role-composition', name: here('role-composition.js') },
-      { id: 'subagent-result', name: here('subagent-result.js') },
       { id: 'subagent-roles', name: here('subagent-roles.js') },
-      { id: 'early-close-context', name: here('early-close-context.js') },
-      { id: 'sandbox-strip', name: here('sandbox-strip.js') },
     ],
   },
   { id: 'role-mcp', name: here('role-mcp.js') },
@@ -331,6 +326,9 @@ export const plugins = [
   // fetcher ships SSRF protection, and its absence pushed explorers back into
   // repeated web_search calls (measured 18 -> 2 per research run on 0.1.x).
   { id: 'tool-web', name: '@deepseek-ai/dsh-tool-web', config: { fetch: true, searchTimeoutMs: 60000 } },
+  { id: 'tool-cordis', name: '@deepseek-ai/dsh-tool-cordis' },
+  { id: 'present', name: '@deepseek-ai/dsh-tool-present' },
+  { id: 'tool-document', name: '@deepseek-ai/dsh-tool-document' },
 ];
 
 export const PRESET_ID = 'oh-my-dsh-slim';
@@ -453,6 +451,15 @@ const HOST_DECIDED_ROWS = new Map([
   ['tool-subagent-list-agents', { hostRow: 'tool-subagent-list-agents', capability: 'the list_agents tool' }],
 ]);
 
+/** Standard 0.3 preset rows that older DSH 0.2.x hosts may not ship. */
+const OPTIONAL_HOST_ROWS = new Set([
+  'time-context',
+  'tool-schedule',
+  'tool-cordis',
+  'present',
+  'tool-document',
+]);
+
 /** Resolution failures that mean "this host no longer ships that entry". */
 const MISSING_ENTRY_CODES = new Set(['ERR_PACKAGE_PATH_NOT_EXPORTED', 'MODULE_NOT_FOUND']);
 
@@ -496,6 +503,7 @@ export function resolvedDefinition(ctx) {
         try {
           name = pathToFileURL(requireHost.resolve(name)).href;
         } catch (error) {
+          if (OPTIONAL_HOST_ROWS.has(row.id) && MISSING_ENTRY_CODES.has(error?.code)) continue;
           // Gate 2: a host-decided row whose entry vanished between releases.
           // Every other row keeps failing loudly — a preset that silently loses
           // a tool row looks healthy and is not.

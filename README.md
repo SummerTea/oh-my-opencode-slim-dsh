@@ -1,6 +1,6 @@
 # oh-my-dsh-slim
 
-**oh-my-dsh-slim · 0.9.2 · DSH 0.2 / 0.3 compatibility line**
+**oh-my-dsh-slim · 0.10.0 · DSH 0.2 / 0.3 compatibility line**
 
 A port of [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim)'s specialist
 subagent delegation for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH):
@@ -8,11 +8,11 @@ an orchestrator plus five enabled specialist roles, delivered as a **declarative
 preset**. It mounts from the plugin bundle; it is not a standalone application or a preset
 directory to copy.
 
-> **Host range: `>=0.2.0-rc.2 <0.4.0-0`; tested hosts: DSH 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.1, 0.2.2-rc.4 (full zero-model matrix), and 0.3.0-rc.2 (unit suite + all 6 zero-model installed-host smokes). DSH 0.2.2-rc.3 was additionally exercised on the official desktop with three live delegations.** The gate is
-> a per-core allowlist: 0.2.0, 0.2.1, 0.2.2 and 0.3.0 prereleases, stable releases and later patches are admitted;
-> prereleases of an unverified patch or minor core (for example `0.2.3-rc.1` or `0.3.1-rc.1`) are refused until a release
-> admits them. Upgrade policy: retain compatibility within the 0.2 / 0.3 lines while the required APIs
-> remain available; verify new host releases before claiming support.
+> **Host range: `>=0.2.0-rc.2 <0.4.0-0`; tested hosts: DSH 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.1, 0.2.2-rc.4 (full zero-model matrix), and 0.3.0-rc.2 (unit suite + all 6 zero-model installed-host smokes); 0.3.0-rc.4 was exercised live on the macOS desktop app (mount, five role tools, four delegations across two roles, settings card). DSH 0.2.2-rc.3 was additionally exercised on the official desktop with three live delegations.** Admission covers
+> `[0.2.0-rc.2, 0.4.0-0)` including prereleases (matching DSH's `includePrerelease: true`). Hosts older
+> than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open, relying on
+> runtime capability checks. Upgrade policy: retain compatibility within the 0.2 / 0.3 lines while the
+> required APIs remain available; verify new host releases before claiming support.
 > The 0.4 line requires a separate review.
 > **DSH ≤0.1.5: stay on `oh-my-dsh-slim@0.5.3`.** Hosts between that line and rc.2 must upgrade DSH.
 > 0.6.1 passed 101 automated tests, six base-composition installed-host smoke sentinels, and the five
@@ -23,6 +23,19 @@ directory to copy.
 
 Persona text is adapted from oh-my-opencode-slim (MIT © 2025 alvinunreal), with attribution
 retained. See [LICENSE](./LICENSE). 中文版见 [README.zh.md](./README.zh.md).
+
+> **0.10.0 (2026-12-21): native delegation — the host-row workarounds are gone.** Drops the
+> `subagent-result`, `early-close-context` and `sandbox-strip` rows with their 761 lines of host proxying:
+> the preset rides DSH's own `tool-subagent` wording, completion notices and sandbox instead of re-declaring
+> them. `role-wording.js` only appends a one-line `Role profile: …` suffix, sampling belongs to the model
+> (no role or orchestrator `temperature`, no `high` fallback for an unidentified child), the 0.3-standard
+> `time-context` / `tool-schedule` / `command-goal` / `tool-cordis` / `present` / `tool-document` rows are
+> declared and skipped silently on a 0.2 host, and `ADMITTED_PRERELEASE_CORES` is replaced by the plain
+> range (a host at or above `0.4.0-0` now warns instead of refusing). Breaking: `subagent_result` is gone,
+> `orchestrator.effort` / `.mcps` configure nothing, and the shipped deny lists no longer withhold
+> `job_*` / `todo_write`. Verified host-free (`T0 OK`, 149 tests passing, 6 host-reference skips) and
+> live on the macOS desktop app at DSH 0.3.0-rc.4 (mount, five role tools, four delegations across two
+> roles, settings card registered).
 
 > **0.9.2 (2026-12-15): DSH 0.3.0-rc.2 compatibility (retaining 0.2 support).** Widens `engines.dsh` and peer
 > dependencies to `>=0.2.0-rc.2 <0.4.0-0` (admitting `0.3.0` prereleases alongside `0.2.x`), adds `apply_patch`
@@ -141,29 +154,30 @@ retained. See [LICENSE](./LICENSE). 中文版见 [README.zh.md](./README.zh.md).
   warning. The dropdown shows `none` as "Follow session (unspecified)" and `off` as "Thinking off";
   switching a role back to inherit clears its fixed level in the same edit. A role with a pinned
   model keeps validating against that model.
-- **The output cap belongs to the model, not the role** (0.8.6): no role ships a `maxTokens`
-  default. A followed role uses the session's cap; a pinned route uses the target model's default
-  unless you fill the advanced "Max tokens" field (a larger value is clamped to the model's
-  declared default). A pinned route never inherits the session's cap. Temperature, tools, prompts,
-  skills and MCP stay per role: they describe the specialist, not the route.
-- Roles inherit global tools. Read-only roles deny `edit`/`write`; all roles deny control tools
-  (`job_kill`, `job_list`, `job_output`, `todo_write`, `ask_user_question`). Subagents cannot nest
-  further delegation (`maxDepth: 1`). Roles with an empty `skills` list also automatically deny the
-  `skill` tool.
+- **Output cap and temperature belong to the model, not the role**: no role ships a `maxTokens` or
+  `temperature` default, and the orchestrator never injects a default temperature either. A followed
+  role uses the session's cap (and mirrors an explicit session temperature when present); a pinned
+  route uses the target model's defaults unless you fill the advanced fields (an explicit `maxTokens`
+  is clamped to the model's declared default). A pinned route never inherits the session's cap. Tools,
+  prompts, skills and MCP stay per role: they describe the specialist, not the route.
+- Roles inherit global tools. Read-only roles deny `edit`/`apply_patch`/`write`; all roles deny
+  `ask_user_question` and the delegation surface (nested delegation also follows the host's subagent
+  depth setting, which defaults to `1`). Roles with an empty `skills` list also automatically deny
+  the `skill` tool.
 
-Delegation is background-first and continuable. Independent lanes are dispatched together;
-the orchestrator must not redo a running lane's work or claim completion from an interim report.
-A report is not a settlement. The runtime settlement notice allows integration; `subagent_result`
-reads a finished child's final message without waking it or consuming another model turn.
+Delegation is background-first and continuable, using DSH's native `tool-subagent` guidance and
+completion notices directly (no custom `subagent_result` tool or injected reminder messages).
+Independent lanes are dispatched together; the orchestrator must not redo a running lane's work or
+claim completion from an interim report.
 
 ## Preset-scoped skills and per-role allowlists
 
 - Nine upstream `oh-my-opencode-slim` skills ship under `npm-package/skills/` (`ai-estimates`,
   `clonedeps`, `codemap`, `deanchor`, `deepwork`, `simplify`, `step-back`, `verification-planning`,
   `worktrees`) via `omds-bundled-skills`, paired with DSH's `skill-filesystem` and `tool-skill` rows.
-- **Built-in preset only**: bundled skills mount inside `preset-oh-my-dsh-slim` (`极简角色委派`),
-  so switching to `standard` or another preset unmounts them automatically. Persisted custom
-  profiles (`profile-*`) strip `omds-bundled-skills` as well.
+- **Preset-scoped**: bundled skills mount inside `preset-oh-my-dsh-slim` (`极简角色委派`) and custom
+  profiles (`profile-*`) alike, so switching to `standard` or another preset unmounts them
+  automatically.
 - **Per-role skill allowlists (`skills`)**:
   - `orchestrator` defaults to `["*"]` (all visible skills).
   - `oracle` defaults to `["simplify"]` (child-scope shadowing hides all other skills).
@@ -181,7 +195,7 @@ reads a finished child's final message without waking it or consuming another mo
 The desktop App exclusively manages its `desktop` profile. Install/update/remove through its plugin manager, **not** `dsh plugin --profile desktop`. Enter this pinned package spec:
 
 ```text
-oh-my-dsh-slim@0.9.2
+oh-my-dsh-slim@0.10.0
 ```
 
 Install by exact version from the release notes rather than a moving tag, and never substitute a
@@ -191,7 +205,7 @@ source and release tags: [SummerTea/oh-my-dsh-slim](https://github.com/SummerTea
 The CLI commands below apply only to non-desktop-managed profiles:
 
 ```bash
-dsh plugin --profile <profile> add oh-my-dsh-slim@0.9.2
+dsh plugin --profile <profile> add oh-my-dsh-slim@0.10.0
 ```
 
 For a local checkout instead, install the repository root — its export map serves the same modules
@@ -368,11 +382,6 @@ installed/restarted target profile.
 
 Additional limits:
 
-- `sandbox-strip` removes doomed escalation fields in fixed-permission delegated children.
-  Legitimate top-level escalation remains subject to host approval; this is a preset workaround,
-  not an upstream permission-model change.
-- `early-close-context` supplies running/reported/settled facts and delegation reminders. It
-  cannot force the model to wait or guarantee model compliance.
 - `web_search` uses the host search service and may incur independent auxiliary-model charges;
   `web_fetch` uses the host fetcher and costs no model call.
 - Host imports use the host loader's own module base and module instances, including packaged

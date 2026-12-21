@@ -11,7 +11,8 @@
 // standing listener for all six roles, reading the same configuration file, so
 // role temperature and reasoning effort keep working without a per-role tool
 // fork. Invalid configuration fails visibly, matching the upstream loader;
-// an unidentified child receives the upstream high/0.1 fallback.
+// neither the orchestrator nor any role ships a default temperature or effort —
+// both belong to the model and are only sent when explicitly configured.
 //
 // An effort the mounted model does not offer is the one exception: it degrades
 // (dropped, model default used) with a warning instead of failing the request.
@@ -35,10 +36,6 @@ export const name = 'omds-subagent-roles';
  * and keeps each role's configured effort, it just cannot verify the effort
  * against the model's declared list before the host does. */
 export const inject = ['llm', 'loader'];
-
-/** The orchestrator's own temperature, applied when the host resolved none. */
-const ORCHESTRATOR_TEMPERATURE = 0.1;
-
 
 /** Effort fallbacks already reported, so a live model switch warns once per
  * (role, route, effort) instead of on every child request. */
@@ -118,6 +115,7 @@ function parentRoute(ctx, agent) {
         model: selected.model,
         ...(text(selected.reasoningEffort) ? { reasoningEffort: selected.reasoningEffort } : {}),
         ...(typeof maxTokens === 'number' ? { maxTokens } : {}),
+        ...(typeof headerConfig?.temperature === 'number' ? { temperature: headerConfig.temperature } : {}),
       };
     }
     if (!text(headerConfig?.provider) || !text(headerConfig?.model)) return undefined;
@@ -209,18 +207,10 @@ function declaredEfforts(info) {
  */
 async function requestConfig(ctx, payload, resolved) {
   const child = isSubagent(payload?.agent);
-  if (!child) {
-    if (resolved?.temperature === undefined) return { ...resolved, temperature: ORCHESTRATOR_TEMPERATURE };
-    return undefined;
-  }
+  if (!child) return undefined;
   const facts = roleFacts(ctx, payload.agent);
   const configured = facts?.configured;
-  if (configured === undefined) {
-    const patch = {};
-    if (resolved?.reasoningEffort === undefined) patch.reasoningEffort = 'high';
-    if (resolved?.temperature === undefined) patch.temperature = 0.1;
-    return Object.keys(patch).length === 0 ? undefined : { ...resolved, ...patch };
-  }
+  if (configured === undefined) return undefined;
 
   // A role without its own route follows the delegating session. The parent's
   // header is the route this child would inherit if it were created now; the
@@ -263,6 +253,7 @@ async function requestConfig(ctx, payload, resolved) {
   const patch = {};
   let dropEffort = false;
   let dropMaxTokens = foreignCap && resolved?.maxTokens !== undefined;
+  let dropTemperature = false;
 
   if (reroute) {
     patch.provider = target.provider;
@@ -351,14 +342,23 @@ async function requestConfig(ctx, payload, resolved) {
     }
   }
 
-  if (configured.temperature !== undefined && configured.temperature !== resolved?.temperature) {
-    patch.temperature = configured.temperature;
+  if (configured.temperature !== undefined) {
+    if (configured.temperature !== resolved?.temperature) patch.temperature = configured.temperature;
+  } else if (following && onSessionRoute) {
+    if (typeof parent.temperature === 'number') {
+      if (parent.temperature !== resolved?.temperature) patch.temperature = parent.temperature;
+    } else if (resolved?.temperature !== undefined) {
+      dropTemperature = true;
+    }
+  } else if ((!following || parent === undefined) && resolved?.temperature !== undefined) {
+    dropTemperature = true;
   }
 
-  if (Object.keys(patch).length === 0 && !dropEffort && !dropMaxTokens) return undefined;
+  if (Object.keys(patch).length === 0 && !dropEffort && !dropMaxTokens && !dropTemperature) return undefined;
   const next = { ...resolved, ...patch };
   if (dropEffort) delete next.reasoningEffort;
   if (dropMaxTokens) delete next.maxTokens;
+  if (dropTemperature) delete next.temperature;
   return next;
 }
 

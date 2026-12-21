@@ -54,7 +54,7 @@ export function buildConfigSchema(z) {
     tools: z.array(z.string()), deny: z.array(z.string()), mcps: z.array(z.string()),
     skills: z.array(z.string()), personaAppend: z.string(),
   });
-  const orchestrator = () => z.object({ effort: effort(), mcps: z.array(z.string()), skills: z.array(z.string()) });
+  const orchestrator = () => z.object({ skills: z.array(z.string()) });
   const preset = () => z.object({
     orchestrator: orchestrator(),
     ...Object.fromEntries(ROLE_IDS.map(id => [id, role()])),

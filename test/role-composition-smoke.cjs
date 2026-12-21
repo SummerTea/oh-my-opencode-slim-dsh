@@ -112,8 +112,7 @@ const log = (...args) => console.log('[role-smoke]', ...args);
       const childId = receipt.childId;
       assert.ok(childId, 'host started a child');
       // 0.2.2-rc.2+ names children and records name -> child id in the parent's
-      // catalog; the preset's running-lane ledger and subagent_result read that
-      // entry (it needs no sessionQuery). rc.1 keeps the id-shaped result.
+      // catalog (readable without sessionQuery). rc.1 keeps the id-shaped result.
       if (typeof receipt.name === 'string') {
         const catalog = parent.session.ownEvents().filter(event => event.type === 'subagent/catalog');
         const entry = catalog.at(-1);

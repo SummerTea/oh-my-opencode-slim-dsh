@@ -1,16 +1,16 @@
 # oh-my-dsh-slim
 
-**oh-my-dsh-slim · 0.9.2 · DSH 0.2 / 0.3 兼容版本线**
+**oh-my-dsh-slim · 0.10.0 · DSH 0.2 / 0.3 兼容版本线**
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）中适配
 [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) 的角色委派体系：
 **orchestrator + 5 个启用的专职角色**，交付为从插件组合包挂载的**声明式原生 agent 预设**，
 不是独立应用，也不需要手工复制预设目录。
 
-> **宿主范围：`>=0.2.0-rc.2 <0.4.0-0`；实测宿主：DSH 0.2.0-rc.2、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.1、0.2.2-rc.4（完整零模型矩阵）与 0.3.0-rc.2（完整单元测试与全部 6 路零模型已安装宿主 smoke）。DSH 0.2.2-rc.3 另在官方桌面以 3 路真实委派验证。**
-> 门禁是 per-core 白名单：0.2.0、0.2.1、0.2.2 与 0.3.0 的预发布/稳定/后续补丁放行；未经验证的
-> 补丁或次版本预发布 core（例如 `0.2.3-rc.1`、`0.3.1-rc.1`）会被拒绝，直到有版本明确放行。
-> 升级策略：所需 API 不变时维持 0.2 / 0.3 版本线兼容，验证新宿主后才宣称实测支持；0.4 版本线另行审查。
+> **宿主范围：`>=0.2.0-rc.2 <0.4.0-0`；实测宿主：DSH 0.2.0-rc.2、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.1、0.2.2-rc.4（完整零模型矩阵）、0.3.0-rc.2（完整单元测试与全部 6 路零模型已安装宿主 smoke）；0.3.0-rc.4 已在 macOS 桌面 App 上实机验证（挂载、5 个角色工具、两个角色共 4 次委派、设置卡片）。DSH 0.2.2-rc.3 另在官方桌面以 3 路真实委派验证。**
+> 门禁覆盖 `[0.2.0-rc.2, 0.4.0-0)` 并包含预发布版本（与 DSH 的 `includePrerelease: true` 一致）；
+> 低于 `0.2.0-rc.2` 的旧宿主会被拒绝，高于或等于 `0.4.0-0` 的版本会记一条警告并 fail-open 继续启动，
+> 交由运行时能力检查兜底。升级策略：所需 API 不变时维持 0.2 / 0.3 版本线兼容，验证新宿主后才宣称实测支持。
 > **DSH ≤0.1.5 请继续使用 `oh-my-dsh-slim@0.5.3`。** 中间版本需要升级 DSH。
 > 0.6.1 已通过 101 项自动测试、六项隔离已安装宿主基础组合 smoke，以及 web 组合传输层五项哨兵
 > （web smoke 已在普通 npm/CLI 宿主上独立复现）。用户接受中文待办网页的桌面委派复测为成功；
@@ -18,6 +18,17 @@
 
 Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署名。
 见 [LICENSE](./LICENSE)。English version: [README.md](./README.md)。
+
+> **0.10.0（2026-12-21）：回归原生委派，删掉宿主行补丁。** 移除 `subagent-result`、`early-close-context`
+> 与 `sandbox-strip` 三个行及其 761 行宿主代理代码：委派措辞、完成通知与沙箱改用 DSH 自己的
+> `tool-subagent` 实现。`role-wording.js` 只追加一行 `Role profile: …`，采样归模型
+> （角色与编排器都不再带 `temperature`，未识别子代理不再兜底 `high`），0.3 标准行
+> （`time-context` / `tool-schedule` / `command-goal` / `tool-cordis` / `present` / `tool-document`）
+> 已声明并在 0.2 宿主上静默跳过，`ADMITTED_PRERELEASE_CORES` 由纯区间取代（`>=0.4.0-0` 改为警告后
+> fail-open）。破坏性：`subagent_result` 消失，`orchestrator.effort` / `.mcps` 不再生效，
+> 出厂 `deny` 不再禁用 `job_*` / `todo_write`。已做无宿主验证（`T0 OK`、149 项测试通过、
+> 6 项需宿主参照物而跳过），并在 DSH 0.3.0-rc.4 macOS 桌面 App 上实机验证（挂载、5 个角色工具、
+> 两个角色共 4 次委派、设置卡片已注册）。
 
 > **0.9.2（2026-12-15）：适配 DSH 0.3.0-rc.2（保持 0.2 线兼容）。** 将 `engines.dsh` 与所有可选 peer 依赖
 > 放宽至 `>=0.2.0-rc.2 <0.4.0-0`（在 `0.2.x` 基础上放行 `0.3.0` 预发布）；将新增的 `apply_patch` 纳入只读角色
@@ -114,25 +125,24 @@ Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署�
   支持时委派仍会成功：先退回会话档位（该模型声明过时），再退回模型默认，并记一条 warn。档位下拉里
   `none` 显示为「跟随会话（不指定）」、`off` 显示为「关闭思考」；把模型切回继承时，该角色的固定
   档位会在同一次编辑里自动清为跟随。固定了模型的角色仍按该模型校验。
-- **输出上限归模型，不归角色**（0.8.6）：角色不预置 `maxTokens`。跟随会话时用主对话的上限；
-  固定模型时默认用该模型的默认上限，卡片「高级 → token 上限」留空即可，填了才生效（超过模型声明
-  的默认值会被 clamp）；固定到另一个模型时不再继承主对话的上限。温度、工具、提示词、技能、
-  MCP 等角色属性不跟随，它们与模型能力无关。
-- 角色继承全局工具，只读角色 deny `edit`/`write`；全部角色 deny 控制类工具（`job_kill`、
-  `job_list`、`job_output`、`todo_write`、`ask_user_question`），禁止继续委派（`maxDepth: 1`）。
-  技能白名单为空的角色还会自动 deny `skill` 工具。
+- **输出上限与采样温度归模型，不归角色**：随包不预置任何角色的 `maxTokens` 或 `temperature`，
+  主代理也不注入默认温度。跟随会话时沿用主对话的上限（以及主对话显式携带的温度）；固定模型时默认使用
+  该模型自己的默认值，只有在卡片「高级」里显式填写才生效（超过模型声明上限的 `maxTokens` 会被 clamp）。
+  固定到另一个模型时不再继承主对话的上限。工具、提示词、技能、MCP 仍按角色配置。
+- 角色继承全局工具，只读角色 deny `edit`/`apply_patch`/`write`；全部角色 deny `ask_user_question`
+  与委派相关工具（嵌套委派深度跟随宿主设置，默认 `1`）。技能白名单为空的角色还会自动 deny `skill` 工具。
 
-委派默认后台且可续聊。独立任务一起派发，主代理不能重做运行中子任务或把中间回报当成完成。
-**reported 不等于 settled**；正式结束通知后再整合。`subagent_result` 只读已结束子代理最终消息，
-不唤醒子代理、不消耗额外模型回合。
+委派默认后台且可续聊，直接使用 DSH 原生 `tool-subagent` 的工具说明与完成通知（不再额外提供
+`subagent_result` 工具或注入提醒消息）。独立任务一起派发，主代理不能重做运行中子任务或把中间回报
+当成完成。
 
 ## 预设作用域技能与按角色白名单
 
 - 本预设随包移植了 `oh-my-opencode-slim` 的 9 个技能（`ai-estimates`、`clonedeps`、`codemap`、
   `deanchor`、`deepwork`、`simplify`、`step-back`、`verification-planning`、`worktrees`），
   通过 `omds-bundled-skills` 与宿主 `skill-filesystem` / `tool-skill` 行挂载。
-- **仅内置预设生效**：内置技能仅挂载在 `preset-oh-my-dsh-slim`（「极简角色委派」）内；切换到
-  `standard` 或其他预设时不会加载这些内置技能；自定义命名配置（`profile-*`）同样剥离 `omds-bundled-skills`。
+- **预设作用域隔离**：内置技能随 `preset-oh-my-dsh-slim`（「极简角色委派」）以及自定义命名配置
+  （`profile-*`）一起挂载；切换到 `standard` 或其他预设时不会加载这些内置技能。
 - **按角色技能白名单（`skills`）**：
   - `orchestrator` 默认 `["*"]`（放行全部可见技能）。
   - `oracle` 默认 `["simplify"]`（在子代理作用域屏蔽其余技能）。
@@ -147,7 +157,7 @@ Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署�
 桌面 App 的 `desktop` profile **只能通过桌面插件管理器管理**，不能使用 `dsh plugin --profile desktop`。在管理器的安装入口填写固定版本：
 
 ```text
-oh-my-dsh-slim@0.9.2
+oh-my-dsh-slim@0.10.0
 ```
 
 请按发布说明中的明确版本安装，不要依赖浮动 tag，也不要替换为持续变动的开发分支。
@@ -157,7 +167,7 @@ oh-my-dsh-slim@0.9.2
 以下 CLI 命令仅适用于非桌面管理的 profile：
 
 ```bash
-dsh plugin --profile <profile> add oh-my-dsh-slim@0.9.2
+dsh plugin --profile <profile> add oh-my-dsh-slim@0.10.0
 ```
 
 本地 checkout 也可——安装仓库根目录即可，其 export map 提供与发布包相同的模块：
@@ -298,9 +308,6 @@ npm test
 
 其他边界：
 
-- `sandbox-strip` 剥离固定权限子代理中的无效升级字段；合法顶层升级仍受宿主审批控制。
-  这是预设 workaround，不是上游权限模型修复。
-- `early-close-context` 提供 running/reported/settled 事实与提醒，但不能强制模型等待或保证遵守。
 - `web_search` 使用宿主搜索服务，可能产生独立辅助模型费用；`web_fetch` 走宿主抓取器，不产生模型调用。
 - 宿主模块从 loader 自身 base 与模块实例导入，涵盖打包桌面解析。
   研究过 Lyrissonare 的 discovery workaround，但本包 **不依赖该 fork 或其包**。

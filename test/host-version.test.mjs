@@ -6,40 +6,48 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import {
-  MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE, ADMITTED_PRERELEASE_CORES, VERIFIED_HOST_VERSIONS,
+  MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE, VERIFIED_HOST_VERSIONS,
   compareSemver, hostVerdict, assertHostCompatible, detectHostDshVersion,
   assertNativePresetRegistry,
 } from '../npm-package/lib/host-version.js';
 
 const range = '>=0.2.0-rc.2 <0.4.0-0';
-const admitted = ['0.2.0-rc.2', '0.2.0-rc.3', '0.2.0-rc.10', '0.2.0', '0.2.1-alpha.5', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1', '0.2.2-rc.1', '0.2.2', '0.2.99', '0.3.0-0', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.99'];
-const rejected = ['0.1.2-rc.1', '0.1.5-rc.2', '0.1.5', '0.1.6', '0.2.0-alpha.9', '0.2.0-rc.1', '0.2.3-rc.1', '0.3.1-rc.1', '0.4.0-0', '0.4.0-rc.1', '0.4.0', '1.0.0'];
+const admitted = ['0.2.0-rc.2', '0.2.0-rc.3', '0.2.0-rc.10', '0.2.0', '0.2.1-alpha.5', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1', '0.2.2-rc.1', '0.2.2', '0.2.3-rc.1', '0.2.99', '0.3.0-0', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.1-rc.1', '0.3.99'];
+const older = ['0.1.2-rc.1', '0.1.5-rc.2', '0.1.5', '0.1.6', '0.2.0-alpha.9', '0.2.0-rc.1'];
+const unverified = ['0.4.0-0', '0.4.0-rc.1', '0.4.0', '1.0.0'];
 
-test('both manifests declare the bounded upgrade policy for engines and all eleven peers', () => {
+test('both manifests declare the bounded upgrade policy for engines and all nine peers', () => {
   assert.equal(MIN_HOST_VERSION, '0.2.0-rc.2');
   assert.equal(MAX_HOST_VERSION_EXCLUSIVE, '0.4.0-0');
-  assert.deepEqual(ADMITTED_PRERELEASE_CORES, ['0.2.0', '0.2.1', '0.2.2', '0.3.0']);
-  assert.deepEqual(VERIFIED_HOST_VERSIONS, ['0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']);
+  assert.deepEqual(VERIFIED_HOST_VERSIONS, ['0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']);
   for (const file of ['../package.json', '../npm-package/package.json']) {
     const manifest = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
     assert.equal(manifest.engines.dsh, range);
     if (manifest.peerDependencies) {
-      assert.equal(Object.keys(manifest.peerDependencies).length, 11);
+      assert.equal(Object.keys(manifest.peerDependencies).length, 9);
       for (const peerRange of Object.values(manifest.peerDependencies)) assert.equal(peerRange, range);
     }
   }
 });
 
-test('effective gate admits prereleases of allow-listed cores only', () => {
+test('effective gate rejects older hosts, admits [0.2.0-rc.2, 0.4.0-0), and warns fail-open above', () => {
   assert.equal(compareSemver('0.2.0-rc.10', '0.2.0-rc.2'), 1);
   assert.equal(compareSemver('0.2.0-rc.2+build.1', '0.2.0-rc.2'), 0);
   for (const version of admitted) {
     assert.equal(hostVerdict(version).status, 'ok', version);
     assert.equal(assertHostCompatible({ version }).status, 'ok', version);
   }
-  for (const version of rejected) {
-    assert.notEqual(hostVerdict(version).status, 'ok', version);
+  for (const version of older) {
+    assert.equal(hostVerdict(version).status, 'older', version);
     assert.throws(() => assertHostCompatible({ version }), /oh-my-dsh-slim/, version);
+  }
+  for (const version of unverified) {
+    assert.equal(hostVerdict(version).status, 'unverified', version);
+    const warnings = [];
+    const verdict = assertHostCompatible({ version, ctx: { logger: { warn: (msg) => warnings.push(msg) } } });
+    assert.equal(verdict.status, 'unverified', version);
+    assert.equal(warnings.length, 1, version);
+    assert.match(warnings[0], /fail-open/);
   }
   assert.equal(hostVerdict('not-a-version').status, 'unknown');
   assert.equal(assertHostCompatible({ version: 'not-a-version' }).status, 'unknown');
@@ -47,28 +55,12 @@ test('effective gate admits prereleases of allow-listed cores only', () => {
   assert.doesNotMatch(hostVerdict('0.4.0').message, /expected to be compatible/);
 });
 
-// The 0.7.0 line deliberately diverges from npm's implicit prerelease rule for
-// the new core (0.2.1): npm rejects `0.2.1-rc.2`, our explicit allow-list
-// admits it. Every other verdict still matches npm, so an accidental widening
-// (or narrowing) shows up here.
-test('npm semver differs from the explicit policy only on allow-listed cores', () => {
-  for (const version of [...admitted, ...rejected]) {
-    const npmAdmits = semver.satisfies(version, range);
+test('hostVerdict status ok matches npm semver with includePrerelease', () => {
+  for (const version of [...admitted, ...older, ...unverified]) {
+    const npmAdmits = semver.satisfies(version, range, { includePrerelease: true });
     const ours = hostVerdict(version).status === 'ok';
-    const core = version.split('-')[0];
-    const intentional = version.includes('-') && ADMITTED_PRERELEASE_CORES.includes(core) && core !== '0.2.0';
-    assert.equal(ours, npmAdmits || intentional, version);
+    assert.equal(ours, npmAdmits, version);
   }
-  assert.equal(semver.satisfies('0.2.1-rc.2', range), false);
-  assert.equal(hostVerdict('0.2.1-rc.2').status, 'ok');
-  assert.equal(semver.satisfies('0.2.2-rc.1', range), false);
-  assert.equal(hostVerdict('0.2.2-rc.1').status, 'ok');
-  assert.equal(semver.satisfies('0.2.3-rc.1', range), false);
-  assert.equal(hostVerdict('0.2.3-rc.1').status, 'unsupported');
-  assert.equal(semver.satisfies('0.3.0-rc.2', range), false);
-  assert.equal(hostVerdict('0.3.0-rc.2').status, 'ok');
-  assert.equal(semver.satisfies('0.3.1-rc.1', range), false);
-  assert.equal(hostVerdict('0.3.1-rc.1').status, 'unsupported');
 });
 
 function fixture(version) {

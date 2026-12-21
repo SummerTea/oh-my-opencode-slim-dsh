@@ -43,7 +43,7 @@ window.__ModuleLoader__.load({
     // no build step or package metadata, so this is a literal; T0 and
     // client-card.test.mjs compare it with package.json so a release bump
     // cannot silently leave the header stale.
-    const VERSION = '0.9.2';
+    const VERSION = '0.10.0';
     const ROLE_IDS = ['oracle', 'designer', 'fixer', 'explorer', 'fast-generic'];
     const ROLE_DESC_KEYS = {
       oracle: 'roleOracle',
@@ -86,7 +86,7 @@ window.__ModuleLoader__.load({
       'todo_write', 'ask_user_question', 'present', 'working_directory',
       'subagent', 'subagent_fork', 'subagent_oracle', 'subagent_designer',
       'subagent_fixer', 'subagent_explorer', 'subagent_fast_generic',
-      'subagent_result', 'send_message', 'interrupt_agent', 'list_agents',
+      'send_message', 'interrupt_agent', 'list_agents',
       'wait_agent', 'workflow',
     ];
     function toolsInputInvalid(raw) {
@@ -313,6 +313,7 @@ window.__ModuleLoader__.load({
       maxTokensFollowHint: '跟随会话模型时，输出上限由主对话决定；固定模型后留空，则使用该模型自己的默认上限。',
       maxTokensEmptyHint: '留空 = 使用该模型自己的默认上限；只有需要限制输出长度时才填。',
       temperature: '温度',
+      temperatureEmptyHint: '留空 = 不传 temperature，使用模型自身默认值（部分思考型模型如 Kimi K2/K3、OpenAI 推理系列只接受固定温度，建议留空）。',
       save: '保存',
       saving: '保存中…',
       saved: '已保存',
@@ -410,6 +411,7 @@ window.__ModuleLoader__.load({
       maxTokensFollowHint: 'With an inherited model the main conversation decides the output cap; a pinned model uses the model default when left empty.',
       maxTokensEmptyHint: 'Empty = the model\u2019s own default output cap; fill this only to bound the output.',
       temperature: 'Temperature',
+      temperatureEmptyHint: 'Empty = omit temperature and use the model\u2019s own default (recommended; some reasoning models reject custom values).',
       save: 'Save',
       saving: 'Saving\u2026',
       saved: 'Saved',
@@ -1229,6 +1231,9 @@ window.__ModuleLoader__.load({
             : (role.maxTokens === undefined || role.maxTokens === '')
               ? React.createElement('span', { style: { fontSize: 11, lineHeight: '16px', color: color.tertiary } }, t('maxTokensEmptyHint'))
               : null,
+          (role.temperature === undefined || role.temperature === '')
+            ? React.createElement('span', { style: { fontSize: 11, lineHeight: '16px', color: color.tertiary } }, t('temperatureEmptyHint'))
+            : null,
           React.createElement(Field, { label: t('skillsLabel'), hint: t('skillsHint'), grow: false },
             React.createElement(ui.Input, {
               value: role.skills ?? '', placeholder: ' ',

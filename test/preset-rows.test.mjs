@@ -166,6 +166,18 @@ test('a required row still fails loudly', () => {
   assert.throws(() => resolvedDefinition(ctx), (error) => error?.code === 'MODULE_NOT_FOUND');
 });
 
+test('missing optional 0.3 standard rows are skipped silently without breaking the preset', () => {
+  const optional = ['dsh-time-context', 'dsh-tool-schedule', 'dsh-tool-cordis', 'dsh-tool-present', 'dsh-tool-document'];
+  const { ctx, warnings } = contextFor(syntheticHost({ missing: optional }));
+  const definition = resolvedDefinition(ctx);
+  for (const id of ['time-context', 'tool-schedule', 'tool-cordis', 'present', 'tool-document']) {
+    assert.equal(rowById(definition, id), undefined, `${id} skipped when absent`);
+  }
+  assert.equal(rowsOf(definition).length, TOTAL_ROWS - optional.length);
+  assert.deepEqual(warnings, [], 'optional host rows skip without warnings');
+  assert.ok(rowById(definition, 'tool-fs'), 'required rows remain mounted');
+});
+
 test('an unreadable base patch keeps the row (fail-open)', () => {
   const { ctx, warnings } = contextFor(syntheticHost({ patch: false }));
   const definition = resolvedDefinition(ctx);

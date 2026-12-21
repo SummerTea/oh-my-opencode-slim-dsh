@@ -4,6 +4,47 @@ All notable changes to oh-my-dsh-slim. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions match npm
 package releases where applicable.
 
+## [0.10.0] — Native delegation: the host-row workarounds are gone
+
+- **Preset row surface**: removed the `subagent-result`, `early-close-context` and `sandbox-strip` rows
+  together with their modules (761 lines) and the `child-catalog` helper that only `subagent-result` used;
+  added the 0.3-standard `time-context`, `tool-schedule`, `command-goal`, `tool-cordis`, `present` and
+  `tool-document` rows; `tool-subagent-control` now equals the host base (`interrupt: false`) instead of a
+  declared divergence, and the audit lost its `DIVERGENCES` / `ABSENCES` entries for it
+  (`npm-package/preset/preset.js`, `scripts/audit-host-rows.mjs`).
+- **Optional host rows**: rows the host hands to the agent plane but a 0.2.x host does not ship are skipped
+  silently (`OPTIONAL_HOST_ROWS`); every other missing row still fails the mount loudly.
+- **Delegate wording**: `role-wording.js` now only appends a one-line `Role profile: …` suffix to the host's
+  own description — lifecycle wording, `parameters` (including `run_in_background` and `name`), `guidance`
+  and `output.render` stay native across host versions; `patchRoleSection` and the `systemPrompt` proxy are
+  gone (`npm-package/preset/role-wording.js`, `npm-package/preset/roles.js`).
+- **Sampling belongs to the model**: no role ships a `temperature`, the orchestrator gets no 0.1 floor, and
+  an unidentified child no longer falls back to `high` + 0.1. An explicit session temperature is mirrored
+  when the child follows the parent route and dropped when the route is cleared or changed
+  (`npm-package/preset/config.js`, `npm-package/preset/subagent-roles.js`).
+- **Configuration surface**: `presets.<name>.orchestrator.effort` / `.mcps` left the settings schema and
+  defaults (an existing document still loads, the card now edits `orchestrator.skills` only); the shipped
+  deny lists drop `job_kill` / `job_list` / `job_output` / `todo_write` and `subagent_result`; role rows no
+  longer pin `maxDepth: 1` (the host setting applies); `profile-*` compositions keep
+  `omds-bundled-skills` (`npm-package/lib/config-settings.js`, `npm-package/preset/defaults.json`,
+  `npm-package/lib/profile-registry.js`).
+- **Host gate**: `ADMITTED_PRERELEASE_CORES` is gone — admission is the plain `[0.2.0-rc.2, 0.4.0-0)` range
+  including prereleases (matching DSH's `includePrerelease: true`); older hosts are rejected, newer ones
+  warn and proceed fail-open, and `dsh-sandbox` / `dsh-session` left the peer lists (11 → 9)
+  (`npm-package/lib/host-version.js`, both `package.json` files).
+- **Breaking**: `subagent_result` no longer exists, `orchestrator.effort` / `.mcps` no longer configure
+  anything, and the shipped deny lists no longer withhold `job_*` / `todo_write`.
+- **Verification**: host-free `node scripts/t0-validate.mjs` → `T0 OK` (86 PASS, 1 host-reference skip);
+  `node --test test/*.test.mjs` → 155 tests, 149 pass, 0 fail, 6 expected host-reference skips. Live
+  macOS desktop check on `0.3.0-rc.4`: the plugin mounted with `oh-my-dsh-slim` in the profile bundles,
+  the settings namespace published the new schema (`orchestrator` = `{ skills }` only), the
+  `settings.section` card registered, the orchestrator kept five `subagent_*` tools with no
+  `interrupt_agent` and no `subagent_result`, and four delegations across `fast-generic` and `explorer`
+  completed through host-native notices with their configured tool surfaces (no `edit` / `write` /
+  `apply_patch`; `skill` present only for the role granted skills). The installed-host smokes and the web
+  transport sentinels were not re-run in this pass; the 0.2 / 0.3 compatibility recorded below is
+  unchanged.
+
 ## [0.9.2] — DSH 0.3.0-rc.2 compatibility (retaining 0.2 support)
 
 - **Host version policy**: widened `engines.dsh` and all 11 optional peer dependencies to `>=0.2.0-rc.2 <0.4.0-0`; admitted `'0.3.0'` in `ADMITTED_PRERELEASE_CORES` and recorded `'0.3.0-rc.2'` first in `VERIFIED_HOST_VERSIONS` (`npm-package/lib/host-version.js`).

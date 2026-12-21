@@ -34,6 +34,8 @@ test('factory defaults establish five specialist roles, oracle simplify skill, e
     assert.deepEqual(Object.keys(cfg.roles).sort(), [...ROLE_IDS].sort());
     assert.deepEqual(cfg.servers, {});
     assert.deepEqual(cfg.orchestrator.skills, ['*']);
+    assert.equal(cfg.orchestrator.effort, undefined);
+    assert.equal(cfg.orchestrator.mcps, undefined);
     assert.deepEqual(cfg.roles.oracle.skills, ['simplify']);
     assert.deepEqual(cfg.roles.explorer.skills, []);
     assert.deepEqual(cfg.roles.designer.skills, []);
@@ -46,6 +48,7 @@ test('factory defaults establish five specialist roles, oracle simplify skill, e
       assert.equal(cfg.roles[roleId].provider, undefined);
       assert.equal(cfg.roles[roleId].model, undefined);
       assert.equal(cfg.roles[roleId].effort, undefined);
+      assert.equal(cfg.roles[roleId].temperature, undefined);
       assert.equal(cfg.roles[roleId].maxTokens, undefined);
     }
   });

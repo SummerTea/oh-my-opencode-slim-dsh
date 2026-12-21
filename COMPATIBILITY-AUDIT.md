@@ -143,3 +143,53 @@ These are correction implementation and isolated acceptance results, not a promi
   - `test/*.test.mjs`: 168/168 pass (`0` skipped with `DSH_HOST_REFERENCE_DIR=/tmp/dsh-host-0.3.0-rc.2/node_modules`); host-free `npm test`: 162 pass, 0 fail, 6 skipped.
   - All 6 installed-host smoke runs (`test/host-smoke.cjs`, `test/role-composition-smoke.cjs`, `test/model-switch-smoke.cjs`, `test/real-role-row-smoke.cjs`, `test/web-host-smoke.cjs`, and `OMDS_SYMLINK_ANCHOR=1 test/web-host-smoke.cjs`) passed against `/tmp/dsh-host-0.3.0-rc.2`.
   - Installed macOS `DeepSeek Harness.app` ASAR (`0.3.0-rc.2`): `dsh plugin add` (both local checkout link and packed `./npm-package` `.tgz` in isolated `DSH_HOME`) exited 0 with no compatibility warnings; all 5 ASAR smokes passed; isolated headless desktop boot with `argv[1]` at ASAR `dsh-desktop-host` loaded the `flash` preset config across `detectHostDshVersion`, `settings`, `agentPresets.select`, bundled skills, client bundle HTTP 200, and `/omds/profile-list`.
+
+## Native delegation audit (v0.10.0)
+
+- **Removed host-row proxies**: `subagent-result` (176 lines + `child-catalog.js`), `early-close-context`
+  (450 lines) and `sandbox-strip` (135 lines) are gone. The preset no longer re-declares
+  `tool-subagent` wording, tracks running delegations, or strips the sandbox surface; the host's own
+  `tool-subagent` lifecycle text, completion notices and sandbox configuration apply unchanged
+  (`npm-package/preset/preset.js`, `npm-package/preset/role-wording.js`).
+- **Host base parity**: `tool-subagent-control` is declared as `{ interrupt: false }`, i.e. exactly the
+  host base, so `scripts/audit-host-rows.mjs` no longer carries a divergence or absence entry for it.
+  `time-context`, `tool-schedule`, `command-goal`, `tool-cordis`, `present` and `tool-document` were
+  added to the row table; the last five are `OPTIONAL_HOST_ROWS`, skipped silently when a 0.2.x host
+  does not hand them to the agent plane, while any other missing row still fails the mount.
+- **Sampling ownership**: the five role defaults (`oracle` 0.1, `designer` 0.7, `fixer` 0.2, `explorer`
+  0.1, `fast-generic` 0.1), the orchestrator 0.1 floor and the `high` + 0.1 fallback for an unidentified
+  child were removed. `subagent-roles.js` mirrors an explicit session temperature only when the child
+  follows the parent route, and drops a stale value when the route is cleared or changed.
+- **Host gate**: `ADMITTED_PRERELEASE_CORES` was deleted; admission is `[0.2.0-rc.2, 0.4.0-0)` with
+  prereleases (matching `includePrerelease: true`), `hostVerdict` reports `ok` / `older` / `unverified`
+  / `unknown`, only `older` throws, and `unverified` warns through `ctx.logger` before proceeding
+  fail-open. `@deepseek-ai/dsh-sandbox` and `@deepseek-ai/dsh-session` left the optional peer lists
+  (11 → 9).
+- **Verified checks in this pass (host-free)**: `node scripts/t0-validate.mjs` → `T0 OK` (86 PASS, 1
+  host-reference skip); `node --test test/*.test.mjs` → 155 tests, 149 pass, 0 fail, 6 host-reference
+  skips. The six installed-host smokes and the ASAR re-verification were **not** re-run for this version
+  (no reference host installed in this checkout); the 0.2 / 0.3 row-audit and smoke results recorded in
+  the sections above were produced against the previous release and remain unverified against this row
+  table until they are re-run. Treat the removal of the three proxies as behaviourally unverified at the
+  host level, and re-run `scripts/audit-host-rows.mjs` plus the smoke matrix before publishing.
+- **Live desktop check (`0.3.0-rc.4`, macOS `DeepSeek Harness.app`, this pass)**: after a full app
+  restart with the checkout installed as a `link:` profile dependency —
+  - `Runtime.getVersion` → `0.3.0-rc.4`; `hostVerdict` → `ok` (range-based admission, prerelease
+    included); the plugin row `oh-my-dsh-slim` is present in `dsh.profile.bundles` and the loader
+    entry `include:oh-my-dsh-slim` resolves with `status: schema` and `packageDir` pointing at the
+    profile's symlink to this checkout.
+  - The projected schema has `orchestrator: { skills }` only — `effort` / `mcps` are gone, while the
+    per-role `effort` / `temperature` / `maxTokens` fields remain available as user overrides. The
+    persisted document written by the card contains no `temperature` and no orchestrator
+    `effort` / `mcps`, so the removed defaults did not return.
+  - `Tool.listTools` for the orchestrator returns five `subagent_*` tools carrying only the appended
+    `Role profile: …` suffix, plus `present`, `schedule_*`, `goal_*` and `cordis_inspect` from the
+    standard rows; `interrupt_agent` and `subagent_result` are absent.
+  - The client half mounted: `settings.section` lists an occupant `{ registrant: 'oh-my-dsh-slim',
+    id: 'oh-my-dsh-slim', order: 100, active: true }`.
+  - Four delegations across `fast-generic` and `explorer` completed through host-native completion
+    notices. Their surfaces matched configuration exactly: no `edit` / `write` / `apply_patch` for
+    either, and `skill` present only for `explorer`, whose live entry grants `why` and
+    `codebase-design` (`fast-generic` ships `skills: []`, so the automatic `skill` deny applied).
+  - Not covered by this check: the six installed-host smokes, the `/omds` HTTP transport sentinels,
+    model reroute-on-switch, MCP scopes, and any browser-level rendering beyond the slot registration.

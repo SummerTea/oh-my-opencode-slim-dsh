@@ -1,14 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import {
-  backgroundSection,
-  patchRoleSection,
-  patchRoleTool,
-  providerWording,
-  roleDescription,
-  schedulingDescription,
-} from '../npm-package/preset/role-wording.js';
+import { patchRoleTool } from '../npm-package/preset/role-wording.js';
 import {
   patchedContext,
   ROLE_LABEL_SEPARATOR,
@@ -17,61 +10,56 @@ import {
 } from '../npm-package/preset/roles.js';
 import { ROLE_IDS } from '../npm-package/preset/role-ids.js';
 
-test('backgroundSection and roleDescription use subagent_explorer without removed role references', () => {
-  const section = backgroundSection('subagent_explorer');
-  assert.ok(section.includes('subagent_explorer'));
-  assert.ok(section.includes('configured MCP servers'));
-  assert.ok(section.includes('role-scoped MCP tools'));
-  assert.equal(/subagent_librarian|@librarian|@observer|@council|context7|gh_grep/i.test(section), false);
-
-  const explorerDesc = roleDescription({
-    description: ROLE_TABLE.explorer.description,
-    mcps: ['docs_mcp', 'code_mcp'],
-    backgroundMode: 'continuable',
-    schedulable: true,
-    inheritsParentContext: false,
-  });
-  assert.ok(explorerDesc.includes(providerWording(false).description));
-  assert.ok(explorerDesc.includes('mcp__docs_mcp__*'));
-  assert.ok(explorerDesc.includes('mcp__code_mcp__*'));
-  assert.ok(schedulingDescription(true).includes('Defaults to true'));
-  assert.ok(schedulingDescription(false).includes('Defaults to false'));
-});
-
-test('patchRoleTool rewrites descriptions, preserves route note, and appends foreground MCP note', async () => {
-  const routeNote = ' Omit `provider`, `model`, and `reasoning_effort` to use child defaults.';
+test('patchRoleTool appends role profile while preserving host wording, parameters, guidance, and output', () => {
+  const parameters = {
+    prompt: { description: 'host prompt desc' },
+    provider: { type: 'string' },
+    model: { type: 'string' },
+  };
+  const guidance = { section: 'tool:subagent', text: () => 'host guidance' };
+  const output = { render: (_args, value) => [{ type: 'text', text: `mode=${value.kind}` }] };
   const tool = {
     name: 'subagent_explorer',
-    description: 'stock desc' + routeNote,
-    parameters: {
-      prompt: { description: 'old prompt' },
-      run_in_background: { description: 'old sched' },
-      provider: { type: 'string' },
-      model: { type: 'string' },
-    },
-    output: {
-      render: (_args, value) => [{ type: 'text', text: `mode=${value.kind}` }],
-    },
+    description: 'Host native subagent description.',
+    parameters,
+    guidance,
+    output,
   };
 
   const patched = patchRoleTool(tool, {
     toolName: 'subagent_explorer',
     description: ROLE_TABLE.explorer.description,
-    mcps: ['docs_mcp', 'code_mcp'],
-    backgroundMode: 'continuable',
   });
 
-  assert.equal(patched.parameters.prompt.description, providerWording(false).promptDescription);
-  assert.equal(patched.parameters.run_in_background.description, schedulingDescription(true));
-  assert.ok(patched.description.endsWith(routeNote));
-  assert.ok(patched.description.includes('mcp__docs_mcp__*/mcp__code_mcp__*'));
+  assert.equal(
+    patched.description,
+    `Host native subagent description. Role profile: ${ROLE_TABLE.explorer.description}`,
+  );
+  assert.equal(patched.parameters, parameters);
+  assert.equal(patched.guidance, guidance);
+  assert.equal(patched.output, output);
 
-  const fgBlocks = await patched.output.render({}, { kind: 'foreground' });
-  assert.match(fgBlocks[0].text, /mcp__docs_mcp__\*\/mcp__code_mcp__\*.*not mounted/);
-  const bgBlocks = await patched.output.render({}, { kind: 'background' });
-  assert.equal(bgBlocks[0].text, 'mode=background');
+  // Calling again does not duplicate the role profile suffix
+  assert.equal(
+    patchRoleTool(patched, {
+      toolName: 'subagent_explorer',
+      description: ROLE_TABLE.explorer.description,
+    }),
+    patched,
+  );
 
-  // Unmatched tool name returns identical object untouched
+  // Empty base description falls back cleanly to the profile text
+  const emptyBase = patchRoleTool(
+    { name: 'subagent_explorer', description: '   ' },
+    { toolName: 'subagent_explorer', description: 'Specialist.' },
+  );
+  assert.equal(emptyBase.description, 'Specialist.');
+
+  // Empty profile or unmatched tool name leaves the tool object untouched
+  assert.equal(
+    patchRoleTool(tool, { toolName: 'subagent_explorer', description: '   ' }),
+    tool,
+  );
   const other = { name: 'subagent_oracle', description: 'keep' };
   assert.equal(
     patchRoleTool(other, { toolName: 'subagent_explorer', description: 'ignore' }),
@@ -79,42 +67,7 @@ test('patchRoleTool rewrites descriptions, preserves route note, and appends for
   );
 });
 
-test('patchRoleSection updates matching continuable schedulable sections and preserves falsy guard', () => {
-  const explorerSection = {
-    name: 'tool:subagent_explorer',
-    text: (ctx) => (ctx.visible ? 'original host section' : ''),
-  };
-  const patched = patchRoleSection(explorerSection, {
-    toolName: 'subagent_explorer',
-    backgroundMode: 'continuable',
-    schedulable: true,
-  });
-  assert.equal(patched.text({ visible: true }), backgroundSection('subagent_explorer'));
-  assert.equal(patched.text({ visible: false }), '');
-
-  // Non-schedulable section stays untouched
-  assert.equal(
-    patchRoleSection(explorerSection, {
-      toolName: 'subagent_explorer',
-      backgroundMode: 'continuable',
-      schedulable: false,
-    }),
-    explorerSection,
-  );
-
-  // Unrelated section stays untouched
-  const unrelated = { name: 'tool:other', text: () => 'keep' };
-  assert.equal(
-    patchRoleSection(unrelated, {
-      toolName: 'subagent_explorer',
-      backgroundMode: 'continuable',
-      schedulable: true,
-    }),
-    unrelated,
-  );
-});
-
-test('patchedContext intercepts matching tool registration, prefixes labels, and roleIdFromLabel covers all five roles', async () => {
+test('patchedContext intercepts matching tool registration, prefixes labels, and leaves systemPrompt untouched', async () => {
   for (const roleId of ROLE_IDS) {
     assert.equal(roleIdFromLabel(`${roleId}${ROLE_LABEL_SEPARATOR}probe`), roleId);
   }
@@ -128,21 +81,26 @@ test('patchedContext intercepts matching tool registration, prefixes labels, and
       return def;
     },
   };
+  const fakePrompt = { section() {} };
   const fakeCtx = {
     tools: fakeRuntime,
+    systemPrompt: fakePrompt,
     get(key) {
-      return key === 'tools' ? fakeRuntime : undefined;
+      if (key === 'tools') return fakeRuntime;
+      if (key === 'systemPrompt') return fakePrompt;
+      return undefined;
     },
   };
 
-  const seen = { patched: false, schedulable: false };
+  const seen = { patched: false };
   const wrapped = patchedContext(fakeCtx, seen, {
     roleId: 'fast-generic',
     toolName: 'subagent_fast_generic',
     description: ROLE_TABLE['fast-generic'].description,
-    mcps: [],
-    config: { provider: 'spawn', backgroundMode: 'continuable' },
   });
+
+  assert.equal(wrapped.systemPrompt, fakePrompt);
+  assert.equal(wrapped.get('systemPrompt'), fakePrompt);
 
   wrapped.tools.register({
     name: 'unrelated_tool',
@@ -151,8 +109,8 @@ test('patchedContext intercepts matching tool registration, prefixes labels, and
   });
   wrapped.tools.register({
     name: 'subagent_fast_generic',
-    description: 'stock',
-    parameters: { prompt: {}, run_in_background: {} },
+    description: 'stock host description',
+    parameters: { prompt: {} },
     execute(args) {
       executedArgs = args;
       return 'ok';
@@ -160,48 +118,12 @@ test('patchedContext intercepts matching tool registration, prefixes labels, and
   });
 
   assert.equal(seen.patched, true);
-  assert.equal(seen.schedulable, true);
   assert.equal(registered[0].description, 'unchanged');
-  assert.ok(registered[1].description.includes(ROLE_TABLE['fast-generic'].description));
+  assert.equal(
+    registered[1].description,
+    `stock host description Role profile: ${ROLE_TABLE['fast-generic'].description}`,
+  );
 
   await registered[1].execute({ description: 'check git status', prompt: 'run' }, {});
   assert.equal(executedArgs.description, `fast-generic${ROLE_LABEL_SEPARATOR}check git status`);
-});
-
-test('non-schedulable continuable wording tracks agent-name (0.2.2-rc.2+) vs durable-id (0.2.1) host shapes', () => {
-  const namedDesc = roleDescription({
-    description: ROLE_TABLE.explorer.description,
-    backgroundMode: 'continuable',
-    schedulable: false,
-    named: true,
-    inheritsParentContext: false,
-  });
-  assert.ok(namedDesc.includes('immediately returns its agent name'));
-  assert.equal(namedDesc.includes('durable subagent id'), false);
-  assert.equal(namedDesc.includes('run_in_background'), false);
-
-  const idDesc = roleDescription({
-    description: ROLE_TABLE.explorer.description,
-    backgroundMode: 'continuable',
-    schedulable: false,
-    named: false,
-    inheritsParentContext: false,
-  });
-  assert.ok(idDesc.includes('immediately returns a durable subagent id'));
-  assert.equal(idDesc.includes('run_in_background'), false);
-
-  const patchedNamed = patchRoleTool(
-    { name: 'subagent_explorer', description: 'stock', parameters: { prompt: {}, name: {} } },
-    { toolName: 'subagent_explorer', description: ROLE_TABLE.explorer.description, backgroundMode: 'continuable' },
-  );
-  assert.ok(patchedNamed.description.includes('immediately returns its agent name'));
-  assert.equal(patchedNamed.description.includes('durable subagent id'), false);
-  assert.equal(patchedNamed.description.includes('run_in_background'), false);
-
-  const patchedId = patchRoleTool(
-    { name: 'subagent_explorer', description: 'stock', parameters: { prompt: {} } },
-    { toolName: 'subagent_explorer', description: ROLE_TABLE.explorer.description, backgroundMode: 'continuable' },
-  );
-  assert.ok(patchedId.description.includes('immediately returns a durable subagent id'));
-  assert.equal(patchedId.description.includes('run_in_background'), false);
 });

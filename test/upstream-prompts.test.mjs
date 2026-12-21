@@ -37,6 +37,8 @@ test('defaults.json ships 5 roles with web-first explorer defaults (no bundled r
 
   assert.deepEqual(defaults.mcpServers, {});
   assert.deepEqual(presetDefaults.orchestrator?.skills, ['*']);
+  assert.equal(presetDefaults.orchestrator?.effort, undefined);
+  assert.equal(presetDefaults.orchestrator?.mcps, undefined);
   assert.deepEqual(presetDefaults.oracle.skills, ['simplify']);
   assert.deepEqual(presetDefaults.explorer.mcps, []);
 
@@ -45,7 +47,16 @@ test('defaults.json ships 5 roles with web-first explorer defaults (no bundled r
     assert.equal(role.provider, undefined, `${roleId} must not ship a pinned provider`);
     assert.equal(role.model, undefined, `${roleId} must not ship a pinned model`);
     assert.equal(role.effort, undefined, `${roleId} must not ship a pinned effort`);
+    assert.equal(role.temperature, undefined, `${roleId} must not ship a default temperature`);
     assert.equal(role.maxTokens, undefined, `${roleId} must not ship a maxTokens cap`);
+    for (const kept of ['job_kill', 'job_list', 'job_output', 'todo_write']) {
+      assert.equal(
+        Array.isArray(role.deny) && role.deny.includes(kept),
+        false,
+        `${roleId} must not deny ${kept} by default`,
+      );
+    }
+    assert.ok(Array.isArray(role.deny) && role.deny.includes('ask_user_question'), `${roleId} must deny ask_user_question`);
     assert.equal(
       Array.isArray(role.deny) && role.deny.includes('skill'),
       false,
@@ -70,7 +81,7 @@ test('every role denies the delegation surface; only the orchestrator keeps it',
   const delegation = [
     'subagent', 'subagent_fork',
     'subagent_oracle', 'subagent_designer', 'subagent_fixer', 'subagent_explorer',
-    'subagent_fast_generic', 'subagent_result',
+    'subagent_fast_generic',
     'send_message', 'interrupt_agent', 'list_agents', 'wait_agent', 'workflow',
   ];
   for (const roleId of ROLE_IDS) {
@@ -267,8 +278,22 @@ test('preset plugin list mounts skills infrastructure and five role rows without
     'tool-subagent-explorer',
     'tool-subagent-fast-generic',
   ]) {
-    assert.ok(ids.includes(expectedId), `preset must mount ${expectedId}`);
+    const row = flatRows.find(p => p?.id === expectedId);
+    assert.ok(row, `preset must mount ${expectedId}`);
+    assert.equal('maxDepth' in (row.config ?? {}), false, `${expectedId} must leave maxDepth to the host setting`);
   }
+
+  for (const removedId of ['early-close-context', 'sandbox-strip', 'subagent-result']) {
+    assert.equal(ids.includes(removedId), false, `preset must not mount removed workaround ${removedId}`);
+  }
+  for (const standardId of ['command-goal', 'time-context', 'tool-schedule', 'tool-cordis', 'present', 'tool-document']) {
+    assert.ok(ids.includes(standardId), `preset must mount standard row ${standardId}`);
+  }
+  assert.deepEqual(
+    flatRows.find(p => p?.id === 'tool-subagent-control')?.config,
+    { interrupt: false },
+    'tool-subagent-control must match host base interrupt: false',
+  );
 
   assert.equal(
     names.some(n => /council-mode\.js/.test(n)) ||

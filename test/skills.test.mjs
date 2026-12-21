@@ -376,12 +376,12 @@ test('bundled skills stay isolated to oh-my-dsh-slim preset scope and respect us
   assert.equal(simplify.description, 'Project custom simplify override');
 });
 
-test('namedDefinition custom profiles strip omds-bundled-skills while keeping skill-filesystem and tool-skill', () => {
+test('namedDefinition custom profiles retain omds-bundled-skills alongside skill-filesystem and tool-skill', () => {
   const definition = namedDefinition({}, 'profile-test', { displayName: 'Test', config: {} });
   const rows = definition.plugins.flatMap(row => (row.group ? row.config : [row]));
   assert.equal(
     rows.some(row => row.id === 'omds-bundled-skills' || /bundled-skills\.js$/.test(row.name ?? '')),
-    false,
+    true,
   );
   assert.ok(rows.some(row => row.id === 'skill-filesystem'));
   assert.ok(rows.some(row => row.id === 'tool-skill'));

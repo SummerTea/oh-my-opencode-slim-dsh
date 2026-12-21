@@ -29,7 +29,6 @@ export function namedDefinition(ctx, id, record) {
   const definition = resolvedDefinition(ctx);
   const consumers = new Set(['roles.js', 'role-mcp.js', 'subagent-roles.js', 'role-composition.js']);
   const transform = rows => rows
-    .filter(row => row.id !== 'omds-bundled-skills')
     .map(row => ({ ...row,
       ...(consumers.has(row.name?.split('/').at(-1)) ? { config: { ...row.config, profileId: id } } : {}),
       ...(row.group && Array.isArray(row.config) ? { config: transform(row.config) } : {}),

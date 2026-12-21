@@ -21,33 +21,13 @@ export const MIN_HOST_VERSION = '0.2.0-rc.2';
 export const MAX_HOST_VERSION_EXCLUSIVE = '0.4.0-0';
 
 /**
- * Core versions whose prereleases this release admits.
- *
- * npm's default rule (a comparator naming `0.2.0-rc.2` admits later `0.2.0`
- * prereleases only) stops at the first new patch core: `0.2.1-rc.2` is
- * "unsupported" even though it is inside the declared range. The 0.7.0 line
- * runs the same runtime channel on 0.2.0 and 0.2.1 (see
- * PLAN-DSH-0.2.1-PORT.md), so the prerelease test becomes an explicit
- * per-core allow-list instead of npm's implicit one.
- *
- * A prerelease of an admitted core is admitted, not verified: `VERIFIED_HOST_VERSIONS`
- * names the exact builds exercised here. A future 0.2.2-rc.1 needs a new
- * release that adds its core, preserving the "verify a new prerelease first"
- * policy. Stable versions are admitted by the range alone.
- *
- * NOTE: the host's own manifest gate uses `includePrerelease: true`; this list
- * is OUR runtime policy and the two must be reasoned about separately.
- */
-export const ADMITTED_PRERELEASE_CORES = ['0.2.0', '0.2.1', '0.2.2', '0.3.0'];
-
-/**
  * Stable core version of the declarative preset line. Admission uses the
  * prerelease-aware minimum above, not this stable core marker.
  */
 export const DECLARATIVE_PRESET_VERSION = '0.2.0';
 
 /** Exact hosts verified with this line, newest first. */
-export const VERIFIED_HOST_VERSIONS = ['0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2'];
+export const VERIFIED_HOST_VERSIONS = ['0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2'];
 
 /** Highest 0.1.x core version verified with the directory-preset model. */
 export const LAST_DIRECTORY_PRESET_VERSION = '0.1.5-rc.2';
@@ -144,8 +124,9 @@ export function detectHostDshVersion({ ctx, entry = process.argv[1], resolveMani
  * Decide whether a host version is supported.
  * @param host - detected host version; undefined means "could not tell".
  * @returns { status, host, message } with status one of:
- *   'ok' (admitted by the package range, not necessarily verified),
- *   'older' (below MIN_HOST_VERSION), 'unsupported' (outside upgrade policy),
+ *   'ok' (inside [MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE), prereleases included),
+ *   'older' (below MIN_HOST_VERSION),
+ *   'unverified' (at or above MAX_HOST_VERSION_EXCLUSIVE — fail-open with a warning),
  *   'unknown' (no version could be read).
  */
 export function hostVerdict(host = detectHostDshVersion()) {
@@ -169,38 +150,36 @@ export function hostVerdict(host = detectHostDshVersion()) {
         + MIN_HOST_VERSION + ' or a host admitted by >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE + '.',
     };
   }
-  // The 0.7.0 line replaces npm's implicit "same core as the comparator"
-  // prerelease rule with an explicit per-core allow-list (see
-  // ADMITTED_PRERELEASE_CORES). Stable versions stay governed by the range.
-  const prereleaseCore = parsed.major + '.' + parsed.minor + '.' + parsed.patch;
-  if (compareSemver(parsed, MAX_HOST_VERSION_EXCLUSIVE) >= 0
-      || (parsed.prerelease.length > 0 && !ADMITTED_PRERELEASE_CORES.includes(prereleaseCore))) {
+  if (compareSemver(parsed, MAX_HOST_VERSION_EXCLUSIVE) >= 0) {
     return {
-      status: 'unsupported',
+      status: 'unverified',
       host,
       message:
-        'oh-my-dsh-slim admits DSH >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE
-        + ' (this host: DSH ' + host + '). Only DSH ' + VERIFIED_HOST_VERSIONS.join(', ')
-        + ' is verified; use an admitted host or a plugin release that explicitly supports this host.',
+        'oh-my-dsh-slim is tested on DSH >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE
+        + ' (this host: DSH ' + host + '; verified: ' + VERIFIED_HOST_VERSIONS.join(', ') + '); '
+        + 'proceeding fail-open and relying on runtime capability checks.',
     };
   }
   return { status: 'ok', host, message: void 0 };
 }
 
 /**
- * Reject known unsupported hosts before native service access. An unreadable
- * host remains fail-open, and the existing explicit environment overrides remain.
+ * Reject known incompatible older hosts before native service access. Higher
+ * unverified hosts warn and proceed fail-open, relying on runtime capability
+ * checks. An unreadable host remains fail-open, and the existing explicit
+ * environment overrides remain.
  * @param options - optional version override.
- * @returns the verdict when compatible.
- * @throws when the host is outside the supported range.
+ * @returns the verdict when compatible or fail-open.
+ * @throws when the host is older than MIN_HOST_VERSION.
  */
 export function assertHostCompatible(options = {}) {
   if (process.env.OMDS_ALLOW_OLD_HOST === '1' || process.env.OMDS_ALLOW_NEW_HOST === '1') {
     return { status: 'forced', host: options.version ?? detectHostDshVersion(options), message: void 0 };
   }
   const verdict = hostVerdict(options.version ?? detectHostDshVersion(options));
-  if (verdict.status === 'ok' || verdict.status === 'unknown') return verdict;
-  throw new Error(verdict.message);
+  if (verdict.status === 'older') throw new Error(verdict.message);
+  if (verdict.status === 'unverified') options.ctx?.logger?.warn?.(verdict.message);
+  return verdict;
 }
 
 /** Check the required native registry before any register() call. */
@@ -217,7 +196,6 @@ export function assertNativePresetRegistry(ctx) {
 export default {
   MIN_HOST_VERSION,
   MAX_HOST_VERSION_EXCLUSIVE,
-  ADMITTED_PRERELEASE_CORES,
   assertNativePresetRegistry,
   DECLARATIVE_PRESET_VERSION,
   VERIFIED_HOST_VERSIONS,

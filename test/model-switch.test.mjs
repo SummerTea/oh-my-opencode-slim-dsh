@@ -311,22 +311,74 @@ test('an explicit none drops the old route effort instead of forwarding it', asy
   assert.equal(warnings.length, 0);
 });
 
-test('the orchestrator request keeps its own model and only gets a temperature floor', async () => {
+test('the orchestrator request is left untouched with no temperature default', async () => {
   const { result } = await run({
     profiles: profile({ provider: 'openrouter', model: 'qwen3-coder', effort: 'max' }),
     agent: { session: { header: {} } },
     resolved: { temperature: undefined, reasoningEffort: 'max' },
   });
-  assert.deepEqual(result, { temperature: 0.1, reasoningEffort: 'max' });
+  assert.deepEqual(result, { temperature: undefined, reasoningEffort: 'max' });
 });
 
-test('an unidentified child keeps the historical fallback and no route override', async () => {
+test('an unidentified child is left untouched with no temperature or effort fallback', async () => {
   const { result } = await run({
     profiles: profile({ provider: 'openrouter', model: 'qwen3-coder', effort: 'max' }),
     roleId: 'not-a-role',
     resolved: { temperature: undefined, reasoningEffort: undefined },
   });
-  assert.deepEqual(result, { temperature: 0.1, reasoningEffort: 'high' });
+  assert.deepEqual(result, { temperature: undefined, reasoningEffort: undefined });
+});
+
+test('a known role with no configured temperature leaves temperature absent', async () => {
+  const resolved = { provider: BASE, model: PRO, reasoningEffort: 'high' };
+  const { result } = await run({
+    profiles: profile({ effort: 'none' }),
+    resolved,
+  });
+  assert.equal('temperature' in result, false);
+  assert.deepEqual(result, resolved);
+});
+
+test('a following role with no configured temperature drops stale temperature or mirrors the parent', async () => {
+  const stale = { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.3 };
+  const dropped = await run({
+    profiles: profile({ effort: 'none' }),
+    resolved: stale,
+    parent: { provider: BASE, model: PRO, reasoningEffort: 'high' },
+  });
+  assert.equal('temperature' in dropped.result, false);
+
+  const mirrored = await run({
+    profiles: profile({ effort: 'none' }),
+    resolved: { provider: BASE, model: PRO, reasoningEffort: 'high' },
+    parent: { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.6 },
+  });
+  assert.equal(mirrored.result.temperature, 0.6);
+});
+
+test('a pinned role with no configured temperature drops stale temperature on route switch and after clear', async () => {
+  const switched = await run({
+    profiles: profile({ provider: 'openrouter', model: 'qwen3-coder', effort: 'none' }),
+    info: { [QWEN]: { reasoning: { efforts: [{ id: 'high' }] } } },
+    resolved: { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.2 },
+    parent: { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.2 },
+  });
+  assert.equal(switched.result.provider, 'openrouter');
+  assert.equal('temperature' in switched.result, false);
+
+  const cleared = await run({
+    profiles: profile({ provider: BASE, model: PRO, effort: 'none' }),
+    resolved: { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.2 },
+  });
+  assert.equal('temperature' in cleared.result, false);
+});
+
+test('an explicit role temperature overrides resolved temperature', async () => {
+  const { result } = await run({
+    profiles: profile({ provider: BASE, model: PRO, effort: 'none', temperature: 0.5 }),
+    resolved: { provider: BASE, model: PRO, reasoningEffort: 'high', temperature: 0.1 },
+  });
+  assert.equal(result.temperature, 0.5);
 });
 
 test('a fixture without a resolved route does not trigger a model lookup', async () => {

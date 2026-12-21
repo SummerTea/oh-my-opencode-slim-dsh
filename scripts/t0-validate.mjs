@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { plugins } from '../npm-package/preset/preset.js';
 import { stockConfig } from '../npm-package/preset/roles.js';
 import { BUNDLED_SKILL_NAMES } from '../npm-package/preset/bundled-skills.js';
-import { ADMITTED_PRERELEASE_CORES, VERIFIED_HOST_VERSIONS, hostVerdict } from '../npm-package/lib/host-version.js';
+import { VERIFIED_HOST_VERSIONS, hostVerdict } from '../npm-package/lib/host-version.js';
 import { auditHostRows, referenceHostDir } from './audit-host-rows.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -72,20 +72,19 @@ for (const [name, range] of Object.entries(pkgManifest.peerDependencies ?? {})) 
 }
 check(rootManifest.engines?.dsh === engines, 'root engines.dsh matches the package');
 
-// The host's manifest gate uses includePrerelease:true; ours is npm-default
-// semantics plus an explicit per-core allow-list (0.7.0). Keep both intents
-// pinned so a future edit cannot silently widen or narrow admission.
-check(JSON.stringify(ADMITTED_PRERELEASE_CORES) === '["0.2.0","0.2.1","0.2.2","0.3.0"]',
-  `prerelease cores are explicit (${JSON.stringify(ADMITTED_PRERELEASE_CORES)})`);
+// Admission follows [MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE) with
+// prereleases included (matching DSH's includePrerelease:true); older hosts are
+// rejected and newer lines warn fail-open.
 check(VERIFIED_HOST_VERSIONS.includes('0.3.0-rc.2') && VERIFIED_HOST_VERSIONS.includes('0.2.2-rc.4') && VERIFIED_HOST_VERSIONS.includes('0.2.2-rc.1')
   && VERIFIED_HOST_VERSIONS.includes('0.2.1-rc.2') && VERIFIED_HOST_VERSIONS.includes('0.2.0-rc.2'),
   `verified hosts name both lines (${VERIFIED_HOST_VERSIONS.join(', ')})`);
+check(hostVerdict('0.1.5').status === 'older', 'gate rejects hosts older than the minimum');
 check(hostVerdict('0.2.1-rc.2').status === 'ok', 'gate admits the 0.2.1 line');
 check(hostVerdict('0.2.2-rc.4').status === 'ok', 'gate admits the verified 0.2.2 prerelease');
-check(hostVerdict('0.2.3-rc.1').status === 'unsupported', 'gate still refuses an unverified 0.2.3 prerelease core');
+check(hostVerdict('0.2.3-rc.1').status === 'ok', 'gate admits 0.2.3 prereleases inside the range');
 check(hostVerdict('0.3.0-rc.2').status === 'ok', 'gate admits the verified 0.3.0 prerelease');
-check(hostVerdict('0.3.1-rc.1').status === 'unsupported', 'gate still refuses an unverified new prerelease core');
-check(hostVerdict('0.4.0-rc.1').status === 'unsupported', 'gate refuses the 0.4 line');
+check(hostVerdict('0.3.1-rc.1').status === 'ok', 'gate admits 0.3.1 prereleases inside the range');
+check(hostVerdict('0.4.0-rc.1').status === 'unverified', 'gate warns fail-open on the 0.4 line');
 
 // --------------------------------------------------- published file surface
 const files = pkgManifest.files ?? [];
@@ -129,6 +128,12 @@ for (const [id, name] of [
 ]) {
   const row = rows.find((entry) => entry.id === id);
   check(row?.name === name, `preset mounts ${id} (${name})`);
+}
+for (const removedId of ['early-close-context', 'sandbox-strip', 'subagent-result']) {
+  check(!rows.some((entry) => entry.id === removedId), `preset omits removed workaround row (${removedId})`);
+}
+for (const standardId of ['command-goal', 'time-context', 'tool-schedule', 'tool-cordis', 'present', 'tool-document']) {
+  check(rows.some((entry) => entry.id === standardId), `preset mounts standard row (${standardId})`);
 }
 const bundledSkillsRow = rows.find((entry) => entry.id === 'omds-bundled-skills');
 check(typeof bundledSkillsRow?.name === 'string' && bundledSkillsRow.name.endsWith('/bundled-skills.js'),

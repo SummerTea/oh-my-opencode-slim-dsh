@@ -76,18 +76,18 @@ test('host-row audit fails when the host stops shipping the inherited plan-mode 
   assert.match(result.failures[0], /plan-mode: parsePlanSection\(\) no longer reproduces the host base value/);
 });
 
-test('host-row audit accepts the preset interrupt:true divergence only while the host declares it off', (t) => {
+test('host-row audit passes when tool-subagent-control matches host interrupt:false and fails on mismatch', (t) => {
   const off = fixtureHost({ interrupt: 'false' });
   t.after(() => rmSync(off, { recursive: true, force: true }));
   const accepted = auditHostRows({ referenceDir: off });
   assert.deepEqual(accepted.failures, []);
-  assert.ok(accepted.notes.some(note => note.includes('tool-subagent-control (listed divergence)')));
+  assert.ok(accepted.notes.some(note => note.includes('same    tool-subagent-control')));
 
   const on = fixtureHost({ interrupt: 'true' });
   t.after(() => rmSync(on, { recursive: true, force: true }));
-  const stale = auditHostRows({ referenceDir: on });
-  assert.equal(stale.failures.length, 1);
-  assert.match(stale.failures[0], /tool-subagent-control: listed in DIVERGENCES but there is no live divergence/);
+  const mismatch = auditHostRows({ referenceDir: on });
+  assert.equal(mismatch.failures.length, 1);
+  assert.match(mismatch.failures[0], /^tool-subagent-control: preset config \{"interrupt":false\} differs from host base \{"interrupt":true\}/);
 });
 
 test('host-row audit skips loudly without a reference host', () => {

@@ -120,7 +120,7 @@ fs.writeFileSync(CONFIG_PATH, JSON.stringify({ roles: { 'fast-generic': { enable
         assert.match(assembly.text, /You are a fast generic execution agent for routine mechanical command work/, 'the fast-generic persona reaches the child');
         const shellTool = process.platform === 'win32' ? 'pwsh' : 'bash';
         for (const name of ['read', 'glob', 'grep', shellTool]) assert.ok(assembly.tools.includes(name), 'fast-generic keeps ' + name);
-        for (const name of ['edit', 'apply_patch', 'write', 'skill', 'job_kill', 'job_list', 'job_output', 'todo_write', 'ask_user_question']) {
+        for (const name of ['edit', 'apply_patch', 'write', 'skill', 'ask_user_question']) {
           assert.ok(!assembly.tools.includes(name), 'fast-generic must not have ' + name + ': ' + JSON.stringify(assembly.tools));
         }
         assert.ok(!assembly.tools.some((name) => name.startsWith('subagent_')), 'fast-generic cannot delegate: ' + JSON.stringify(assembly.tools));

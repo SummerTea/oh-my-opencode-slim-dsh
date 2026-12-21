@@ -8,7 +8,6 @@ import { compareSemver } from '../npm-package/lib/host-version.js';
 import { patchedContext, roleIdForAgent, stockConfig, fitFilterToKnown } from '../npm-package/preset/roles.js';
 import { fitRoleRestriction } from '../npm-package/preset/role-composition.js';
 import { apply as applyRoleRequests } from '../npm-package/preset/subagent-roles.js';
-import { apply as applyEarlyClose } from '../npm-package/preset/early-close-context.js';
 
 const childId = '11111111-2222-3333-4444-555555555555';
 const parentId = 'parent';
@@ -92,12 +91,12 @@ test('rc.2 own events identify a cold-resumed fork, not its parent role', () => 
   assert.equal(roleIdForAgent({ session: { inheritedEventCount: 1, snapshotEvents: from => events.slice(from) } }), 'fixer');
 });
 
-test('unknown delegated role preserves effort and fills upstream temperature', async () => {
+test('unknown delegated role leaves the resolved request untouched', async () => {
   let listener;
   applyRoleRequests({ effect: callback => callback(), on: (event, fn) => { if (event === 'agent/request') listener = fn; }, get: () => undefined });
   const resolved = { provider: 'p', model: 'm', reasoningEffort: 'high' };
   const output = await listener({ agent: { session: { header: { origin: 'subagent' }, ownEvents: () => [] } } }, async () => resolved);
-  assert.deepEqual(output, { ...resolved, temperature: 0.1 });
+  assert.deepEqual(output, resolved);
 });
 
 test('metadata lookup failure retains upstream fail-open effort validation', async () => {
@@ -189,10 +188,7 @@ for (const scoped of [false, true]) test(`actual stock registration keeps role d
   const tool = tools.find(value => value.name === 'subagent_explorer');
   assert.ok(seen.patched);
   assert.match(tool.description, /^Delegate a self-contained task/);
-  assert.match(tool.description, / Role profile: Readonly explorer/);
-  if (tool.parameters.run_in_background) assert.match(tool.parameters.run_in_background.description, /only when the user explicitly asked to wait in place/);
-  assert.match(tool.description, /in the background/);
-  if (!tool.parameters.run_in_background) assert.doesNotMatch(tool.description, /run_in_background/);
+  assert.match(tool.description, / Role profile: Readonly explorer$/);
   await tool.execute({ description: 'Search', prompt: 'Find callers' }, { agent: parent, signal: new AbortController().signal });
   const submitted = activations[0] ?? requests[0];
   assert.ok(submitted, 'the stock implementation starts the child through the host service');
@@ -301,127 +297,8 @@ test('actual Cordis inject retains scoped service receiver and disposes registra
     await scoped.inject(['tools'], inner => inner.tools.register({ name: 'role', description: 'host lifecycle' }));
   } });
   await owner;
-  assert.match(registered[0].description, /^Delegate a self-contained task/);
-  assert.match(registered[0].description, / Role profile: specialist/);
+  assert.equal(registered[0].description, 'host lifecycle Role profile: specialist');
   await owner.dispose();
   assert.equal(registered.length, 0);
   await provider.dispose();
-});
-
-function earlyCloseHarness(rows, events = [], resolveName = undefined) {
-  const handlers = new Map();
-  let section;
-  const ctx = {
-    composition: 'test-composition',
-    on: (name, callback) => handlers.set(name, callback),
-    loader: { ctx: { baseUrl: 'file:///host/entry.js' }, internal: { import: async specifier => specifier === '@deepseek-ai/dsh-scope' ? ({ scopeOf: value => value?.composition, scopeChainOf: value => value === undefined ? [] : [value] }) : ({ createUserMessage: value => ({ role: 'user', ...value }) }) } },
-    subagents: { listDescendants: async id => { assert.equal(id, parentId); return rows; }, ...(resolveName === undefined ? {} : { resolveName }) },
-    inject: (_, callback) => callback({ systemPrompt: { context: value => { section = value; } } }),
-  };
-  applyEarlyClose(ctx, {});
-  const agent = { ctx: { composition: 'test-composition' }, id: parentId, session: { id: parentId, snapshotEvents: from => events.filter(event => event.seq >= from) } };
-  return { handlers, agent, render: () => section.text({ agent }) };
-}
-
-test('early-close listener leaves foreign composition delegations untracked', async () => {
-  const harness = earlyCloseHarness([]);
-  const exec = { name: 'subagent_explorer', agent: { ...harness.agent, ctx: { composition: 'foreign' } }, arguments: { description: 'Foreign search' } };
-  let preCalls = 0, postCalls = 0;
-  await harness.handlers.get('tools/pre-execute')(exec, async () => { preCalls++; });
-  const decision = await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: 'started subagent ' + childId }] }, async () => { postCalls++; return 'unchanged'; });
-  assert.equal(preCalls, 1); assert.equal(postCalls, 1); assert.equal(decision, 'unchanged');
-  assert.equal(harness.render(), '');
-});
-
-test('rc.2 direct running inventory stays active then late settle notice removes it', async () => {
-  const harness = earlyCloseHarness([{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }]);
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: { description: 'Search files' } };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  const decision = await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: 'started subagent ' + childId }] }, async () => {});
-  assert.equal(decision.additionalContexts[0].source.kind, 'oh-my-dsh-slim/early-close-context');
-  assert.notEqual(decision.additionalContexts[0].source.kind, 'plugin', 'format v4 rejects generic plugin message sources');
-  assert.match(harness.render(), /Search files/);
-  await tick();
-  assert.match(harness.render(), /Search files/);
-  harness.handlers.get('agent/inbox/inserted')({ agent: harness.agent, message: { source: { kind: 'agent-message', senderSessionId: childId } } });
-  assert.match(harness.render(), /reported/);
-  harness.handlers.get('agent/inbox/inserted')({ agent: harness.agent, message: { source: { kind: 'subagent-settled', senderSessionId: childId } } });
-  assert.equal(harness.render(), '');
-});
-
-test('live inventory settles inactive or non-direct entries, not catalog presence', async () => {
-  for (const row of [
-    { id: childId, kind: 'child', parentId, depth: 1, activity: 'inactive' },
-    { id: childId, kind: 'child', parentId: 'other-parent', depth: 2, activity: 'running' },
-  ]) {
-    const harness = earlyCloseHarness([row]);
-    const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: {} };
-    await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-    await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: childId }] }, async () => {});
-    assert.match(harness.render(), /still running|仍在运行/);
-    await tick();
-    assert.equal(harness.render(), '');
-  }
-});
-
-test('rc.2 snapshot replay sees the sequence-zero finish notice', async () => {
-  const events = [{ seq: 0, type: 'agent/inbox/spliced', data: { inserted: [
-    { source: { kind: 'subagent-settled', senderSessionId: childId } },
-  ] } }];
-  const harness = earlyCloseHarness([{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }], events);
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: {} };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: childId }] }, async () => {});
-  assert.equal(harness.render(), '');
-  await tick();
-  assert.equal(harness.render(), '');
-});
-
-test('settlement preceding tool result cannot reopen ledger', async () => {
-  const harness = earlyCloseHarness([{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }]);
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: {} };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  harness.handlers.get('agent/inbox/inserted')({ agent: harness.agent, message: { source: { kind: 'subagent-settled', senderSessionId: childId } } });
-  await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: childId }] }, async () => {});
-  assert.equal(harness.render(), '');
-  await tick();
-  assert.equal(harness.render(), '');
-});
-
-test('0.2.2-rc.2 name result resolves from the parent catalog without resolveName', async () => {
-  const events = [{ seq: 5, type: 'subagent/catalog', data: { version: 3, childId, name: 'agent-3', label: 'oracle · task' } }];
-  const harness = earlyCloseHarness([{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }], events);
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: { description: 'Catalog search' } };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  const decision = await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: 'started subagent agent-3' }] }, async () => {});
-  assert.equal(decision.additionalContexts[0].source.kind, 'oh-my-dsh-slim/early-close-context');
-  assert.match(harness.render(), /Catalog search/);
-});
-
-test('0.2.2-rc.2 name result falls back to the host tree lookup', async () => {
-  const calls = [];
-  const harness = earlyCloseHarness(
-    [{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }], [],
-    async (caller, name, signal) => { calls.push({ caller, name, signal }); return childId; },
-  );
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: { description: 'Named search' } };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  const decision = await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: 'started subagent agent-1' }] }, async () => {});
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].caller, harness.agent);
-  assert.equal(calls[0].name, 'agent-1');
-  assert.equal(decision.additionalContexts[0].source.kind, 'oh-my-dsh-slim/early-close-context');
-  assert.match(harness.render(), /Named search/);
-});
-
-test('unresolvable name leaves the delegation untracked without failing', async () => {
-  const harness = earlyCloseHarness(
-    [{ id: childId, kind: 'child', parentId, depth: 1, activity: 'running' }], [],
-    async () => { throw new Error('AGENT_NAME_NOT_FOUND'); },
-  );
-  const exec = { name: 'subagent_explorer', agent: harness.agent, arguments: { description: 'Lost search' } };
-  await harness.handlers.get('tools/pre-execute')(exec, async () => {});
-  const decision = await harness.handlers.get('tools/post-execute')(exec, { content: [{ type: 'text', text: 'started subagent agent-404' }] }, async () => 'unchanged');
-  assert.equal(decision, 'unchanged');
-  assert.equal(harness.render(), '');
 });

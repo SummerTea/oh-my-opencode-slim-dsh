@@ -905,7 +905,7 @@ console.log('\n[per-role tools / deny / mcps + orchestrator skills]');
 {
   const BASE2 = JSON.parse(JSON.stringify(BASE));
   BASE2.mcpServers = { web: { transport: 'streamable-http', url: 'https://example.test/mcp' } };
-  BASE2.presets.p.orchestrator = { effort: 'max', mcps: [], skills: ['*'] };
+  BASE2.presets.p.orchestrator = { skills: ['*'] };
   BASE2.presets.p.oracle.deny = ['edit'];
   const eff2 = (userPreset = {}) => {
     const merged = JSON.parse(JSON.stringify(BASE2));
@@ -989,7 +989,7 @@ console.log('\n[per-role tools / deny / mcps + orchestrator skills]');
   check(accepted, 'the serialized document passes the server validator');
   const untouched = card.draftToConfig(draftOf({}), { mcpServers: BASE2.mcpServers }, BASE2);
   check(Object.keys(untouched.presets).length === 0, 'an untouched draft serializes no tools/deny/mcps/orchestrator overrides');
-  check(source.includes("t('toolsLabel')") && source.includes("t('denyLabel')") && source.includes("t('mcpsLabel')") && source.includes("t('orchestratorSkillsLabel')"),
+  check(source.includes("t('toolsLabel')") && source.includes("t('denyLabel')") && source.includes("t('mcpsLabel')") && source.includes("t('orchestratorSkillsLabel')") && source.includes("t('temperatureEmptyHint')"),
     'card renders the new controls');
 }
 
