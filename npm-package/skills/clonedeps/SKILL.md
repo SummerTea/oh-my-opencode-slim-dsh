@@ -44,9 +44,9 @@ The orchestrator owns final approval. Before cloning:
 Before cloning, inspect `.gitignore`. Update the managed block in place if present; otherwise append it. Add only missing exact lines without duplicating or altering unrelated rules:
 
 ```gitignore
-# BEGIN oh-my-dsh-slim clonedeps
+# BEGIN oh-my-opencode-slim-dsh clonedeps
 .slim/clonedeps/repos/
-# END oh-my-dsh-slim clonedeps
+# END oh-my-opencode-slim-dsh clonedeps
 ```
 
 Read cloned sources by their absolute path.

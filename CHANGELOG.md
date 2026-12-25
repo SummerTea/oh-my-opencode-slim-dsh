@@ -1,8 +1,37 @@
 # Changelog
 
-All notable changes to oh-my-dsh-slim. Format loosely follows
+All notable changes to oh-my-opencode-slim-dsh. Format loosely follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions match npm
 package releases where applicable.
+
+Entries below 0.11.0 keep the package name that was current at the time
+(`oh-my-dsh-slim`); the rename is recorded in the 0.11.0 section.
+
+## [0.11.0] — Renamed to oh-my-opencode-slim-dsh
+
+- **Package identity**: both manifests now name `oh-my-opencode-slim-dsh` (repository
+  `SummerTea/oh-my-opencode-slim-dsh`), and `0.11.0` is the first release under the new name. The rename
+  distinguishes this build from the upstream `ninipa/oh-my-dsh-slim` in the DSH plugin market.
+- **Bundle rows and preset id**: rows are now `preset-oh-my-opencode-slim-dsh` (`…/preset`),
+  `oh-my-opencode-slim-dsh-profiles` (`…/profile-registry`) and the bare-root companion
+  `oh-my-opencode-slim-dsh` in both `cordis.patch.yml` files. The bundled preset id, the settings
+  namespace (`SETTINGS_NS` in `config-settings.js` and `preset/config.js`), the browser client module
+  id/ns, the settings-card header, error prefixes, `ROLE_MARKER_PREFIX` and the user config file
+  (`oh-my-dsh-slim.json` → `oh-my-opencode-slim-dsh.json`) follow the name. The settings namespace had
+  to move: DSH derives a plugin's namespace from its profile row id.
+- **Deliberately unchanged**: the `/omds` profile RPC path, the `omds-*` row internals (`omds-seeder`,
+  `omds-bundled-skills`, the `omdsProfiles` service key) and the `OH_MY_DSH_SLIM_CONFIG` /
+  `OH_MY_DSH_SLIM_PROFILE_DIR` environment variables keep their old identifiers.
+- **Migration**: settings persisted under the old row id, named profiles stored on the old
+  `oh-my-dsh-slim-profiles` row, and session records referencing the old preset id do not carry across
+  the rename. Releases up to 0.10.0 remain published as `oh-my-dsh-slim`; reinstalling the new package
+  and restarting DSH starts those three stores fresh.
+- **Host range declaration**: `engines.dsh` and the nine `@deepseek-ai/*` peers now spell the range as
+  `HOST_RANGE`, one branch per supported line (`>=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-0 <0.2.2-0 ||
+  >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`). Plain semver only admits a prerelease when a comparator
+  carries a prerelease tag on that exact tuple, so the previous single span silently excluded
+  `0.2.1-rc.*`, `0.2.2-rc.*` and every `0.3.0-*` build from peer resolution. The runtime gate, its
+  admission set and `VERIFIED_HOST_VERSIONS` are unchanged.
 
 ## [0.10.0] — Native delegation: the host-row workarounds are gone
 

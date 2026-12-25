@@ -1,4 +1,4 @@
-// oh-my-dsh-slim — the bundle's companion row.
+// oh-my-opencode-slim-dsh — the bundle's companion row.
 //
 // DSH 0.2.0 replaced directory agent presets (a folder plus preset.yml under
 // $DSH_HOME/.agent-presets) with declarative ones: a bundle patch inserts an
@@ -37,8 +37,8 @@ export const Config = schemastery ? buildConfigSchema(schemastery) : undefined;
 
 export const name = 'omds-seeder';
 
-const PRESET_ID = 'oh-my-dsh-slim';
-const CONFIG_FILE_NAME = 'oh-my-dsh-slim.json';
+const PRESET_ID = 'oh-my-opencode-slim-dsh';
+const CONFIG_FILE_NAME = 'oh-my-opencode-slim-dsh.json';
 
 /** Resolve DSH_HOME the way the host does, without importing host code. */
 function dshHome() {
@@ -77,27 +77,27 @@ export function apply(ctx, config) {
       } catch (error) { return { ok: false, error: { code: error?.code ?? 'PROFILE_FAILED', message: error?.message ?? String(error), details: {} } }; }
     });
   });
-  if (!Config) ctx.logger?.warn?.(`oh-my-dsh-slim: host schemastery could not be resolved from ${process.argv[1] ?? 'the host entry'}; native configuration form unavailable, legacy JSON remains active`);
+  if (!Config) ctx.logger?.warn?.(`oh-my-opencode-slim-dsh: host schemastery could not be resolved from ${process.argv[1] ?? 'the host entry'}; native configuration form unavailable, legacy JSON remains active`);
   const presetId = typeof config?.presetId === 'string' && config.presetId.length > 0 ? config.presetId : PRESET_ID;
   const verbose = config?.verbose === true;
-  report(ctx, `oh-my-dsh-slim: agent preset "${presetId}" is declared by this bundle (declarative preset; no directory is seeded)`);
-  report(ctx, `oh-my-dsh-slim: host DSH ${verdict.host ?? 'unknown'} - ${verdict.status}`);
+  report(ctx, `oh-my-opencode-slim-dsh: agent preset "${presetId}" is declared by this bundle (declarative preset; no directory is seeded)`);
+  report(ctx, `oh-my-opencode-slim-dsh: host DSH ${verdict.host ?? 'unknown'} - ${verdict.status}`);
   const roles = roleIds();
-  report(ctx, `oh-my-dsh-slim: ${String(roles.length)} role tools: ${advertisedRoles()}`);
+  report(ctx, `oh-my-opencode-slim-dsh: ${String(roles.length)} role tools: ${advertisedRoles()}`);
   try {
     const config = loadConfig();
-    report(ctx, `oh-my-dsh-slim: ${describeConfig(config)}`);
+    report(ctx, `oh-my-opencode-slim-dsh: ${describeConfig(config)}`);
     if (verbose) {
       const file = process.env.OH_MY_DSH_SLIM_CONFIG ?? join(dshHome(), CONFIG_FILE_NAME);
-      report(ctx, `oh-my-dsh-slim: configuration file would be ${file}`);
+      report(ctx, `oh-my-opencode-slim-dsh: configuration file would be ${file}`);
       for (const roleId of roles) {
         const role = config.roles?.[roleId];
         if (role === undefined) continue;
         const route = `${role.provider ?? '?'}/${role.model ?? '?'}`;
-        report(ctx, `oh-my-dsh-slim:   ${roleId}: ${role.enabled === false ? 'disabled' : 'enabled'} ${route} effort=${role.effort ?? '(host default)'}`);
+        report(ctx, `oh-my-opencode-slim-dsh:   ${roleId}: ${role.enabled === false ? 'disabled' : 'enabled'} ${route} effort=${role.effort ?? '(host default)'}`);
       }
     }
   } catch (error) {
-    ctx.logger?.warn?.(`oh-my-dsh-slim: cannot read the configuration (${error instanceof Error ? error.message : String(error)}); the preset falls back to its shipped defaults`);
+    ctx.logger?.warn?.(`oh-my-opencode-slim-dsh: cannot read the configuration (${error instanceof Error ? error.message : String(error)}); the preset falls back to its shipped defaults`);
   }
 }

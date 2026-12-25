@@ -1,4 +1,4 @@
-// oh-my-dsh-slim — declarative agent preset targeting DSH 0.2.0-rc.2.
+// oh-my-opencode-slim-dsh — declarative agent preset targeting DSH 0.2.0-rc.2.
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -9,10 +9,10 @@ import { assertNativePresetRegistry } from '../lib/host-version.js';
 // ($DSH_HOME/.agent-presets/<name>) with declarative rows, and a plugin bundle
 // patch is the only channel that can introduce one.
 //
-// Install:   dsh plugin --profile <name> add oh-my-dsh-slim
+// Install:   dsh plugin --profile <name> add oh-my-opencode-slim-dsh
 // Select:    Settings -> General -> Agent preset, or pin it for every session
 //            with the profile patch
-//              agent-preset-registry: { config: { default: oh-my-dsh-slim } }
+//              agent-preset-registry: { config: { default: oh-my-opencode-slim-dsh } }
 //
 // The composition below is the agent plane: the rows DSH 0.2.0 disables in the
 // host plane so each session can mount its own (tools, skills, goals, planning,
@@ -331,7 +331,7 @@ export const plugins = [
   { id: 'tool-document', name: '@deepseek-ai/dsh-tool-document' },
 ];
 
-export const PRESET_ID = 'oh-my-dsh-slim';
+export const PRESET_ID = 'oh-my-opencode-slim-dsh';
 
 /** The preset declaration handed to the registry service. */
 export const definition = {
@@ -488,7 +488,7 @@ export function resolvedDefinition(ctx) {
   const host = hostBasePatch(base);
   const section = host?.section;
   if (section === undefined) {
-    ctx.logger?.warn?.('oh-my-dsh-slim: the host base patch carries no readable plan-mode section; mounting the preset baseline text');
+    ctx.logger?.warn?.('oh-my-opencode-slim-dsh: the host base patch carries no readable plan-mode section; mounting the preset baseline text');
   }
   const skipped = new Set();
   const resolveRows = (rows) => {
@@ -510,7 +510,7 @@ export function resolvedDefinition(ctx) {
           if (!decided || !MISSING_ENTRY_CODES.has(error?.code)) throw error;
           if (!skipped.has(row.id)) {
             skipped.add(row.id);
-            ctx.logger?.warn?.('oh-my-dsh-slim: host row "%s" is unavailable on this DSH build (%s); skipping %s and mounting the rest of the preset',
+            ctx.logger?.warn?.('oh-my-opencode-slim-dsh: host row "%s" is unavailable on this DSH build (%s); skipping %s and mounting the rest of the preset',
               row.id, error.code, decided.capability);
           }
           continue;
@@ -540,10 +540,10 @@ export function apply(ctx) {
       async (unregister) => {
         if (disposed) return await unregister();
         release = unregister;
-        ctx.logger.info('oh-my-dsh-slim: preset "%s" registered (%d plugins)', PRESET_ID, plugins.length);
+        ctx.logger.info('oh-my-opencode-slim-dsh: preset "%s" registered (%d plugins)', PRESET_ID, plugins.length);
       },
       (error) => {
-        ctx.logger.warn('oh-my-dsh-slim: preset registration failed: %s', String(error?.message ?? error));
+        ctx.logger.warn('oh-my-opencode-slim-dsh: preset registration failed: %s', String(error?.message ?? error));
       },
     );
     return async () => {

@@ -50,7 +50,7 @@ function materialize({ primitives }) {
 // ------------------------------------------------------------ export face
 console.log('\n[export face]');
 const { exports: card } = materialize({ primitives: makePrimitives() });
-check(card.name === 'oh-my-dsh-slim', `name matches the package id (${card.name})`);
+check(card.name === 'oh-my-opencode-slim-dsh', `name matches the package id (${card.name})`);
 const rootVersion = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).version;
 check(card.VERSION === rootVersion, `card header version matches package.json (${card.VERSION})`);
 check(Array.isArray(card.inject) && ['slots', 'locale', 'connection'].every((s) => card.inject.includes(s)),
@@ -149,16 +149,16 @@ function runApply(cardExports) {
 
 {
   const events = runApply(card);
-  check(events.localeRegisters.length === 1 && events.localeRegisters[0].ns === 'oh-my-dsh-slim',
+  check(events.localeRegisters.length === 1 && events.localeRegisters[0].ns === 'oh-my-opencode-slim-dsh',
     'locale dictionaries registered under the namespace');
   check(events.localeRegisters[0].dicts.zh && events.localeRegisters[0].dicts.en, 'zh + en dictionaries present');
-  check(events.boundSpecs[0]?.namespace === 'oh-my-dsh-slim', 'settings scope bound to the namespace');
+  check(events.boundSpecs[0]?.namespace === 'oh-my-opencode-slim-dsh', 'settings scope bound to the namespace');
   check(events.slotInjects[0] === 'settings.section', 'card injected into the settings-page slot');
   const entry = events.registrations[0];
-  check(entry.options.id === 'oh-my-dsh-slim' && entry.options.name === 'settings.section',
+  check(entry.options.id === 'oh-my-opencode-slim-dsh' && entry.options.name === 'settings.section',
     'slot entry claims the namespace (host × card intersection)');
   check(entry.options.order === 100, 'slot entry order=100 sorts the card after built-ins');
-  check(entry.options.locale === 'oh-my-dsh-slim', 'slot entry carries the locale namespace');
+  check(entry.options.locale === 'oh-my-opencode-slim-dsh', 'slot entry carries the locale namespace');
   const element = entry.componentFactory();
   check(typeof element.type === 'function' && element.props.scope && element.props.t && element.props.connection,
     'component factory yields the card with scope/t/connection props');
@@ -341,13 +341,13 @@ console.log('\n[five-role roster + skills + personaAppend]');
 console.log('\n[profile roster]');
 {
   const initial = card.initialProfileRoster({ preset: 'p' });
-  check(initial.profiles.length === 1 && initial.profiles[0].id === 'oh-my-dsh-slim', 'initial roster carries exactly the bundled profile');
+  check(initial.profiles.length === 1 && initial.profiles[0].id === 'oh-my-opencode-slim-dsh', 'initial roster carries exactly the bundled profile');
   check(initial.profiles[0].kind === 'bundled' && initial.profiles[0].isDefaultForNewSessions === true, 'bundled profile is the default for new sessions');
 
   const payload = {
     defaultProfileId: 'profile-gpt-abc',
     profiles: [
-      { id: 'oh-my-dsh-slim', displayName: 'Minimal Role Delegation', isDefaultForNewSessions: false },
+      { id: 'oh-my-opencode-slim-dsh', displayName: 'Minimal Role Delegation', isDefaultForNewSessions: false },
       { id: 'profile-gpt-abc', displayName: 'GPT 系列', isDefaultForNewSessions: true, revision: 'r1', needsMigration: true, config: { preset: 'p', roles: { oracle: { model: 'gpt' } } } },
       { id: '__new__', displayName: 'ignored' },
       { id: 'some-other-preset', displayName: 'not ours — filtered by host' },
@@ -355,7 +355,7 @@ console.log('\n[profile roster]');
   };
   const roster = card.normalizeProfileRoster({ preset: 'p' }, payload);
   check(roster.profiles.length === 2, `roster keeps bundled + custom, drops foreign ids (${roster.profiles.length})`);
-  check(roster.profiles[0].id === 'oh-my-dsh-slim', 'bundled first');
+  check(roster.profiles[0].id === 'oh-my-opencode-slim-dsh', 'bundled first');
   const gpt = roster.profiles.find((entry) => entry.id === 'profile-gpt-abc');
   check(gpt?.isDefaultForNewSessions === true && gpt.kind === 'custom' && gpt.revision === 'r1', 'default marker and revision carried');
   check(gpt?.config?.roles?.oracle?.model === 'gpt', 'profile config document carried');
@@ -372,7 +372,7 @@ console.log('\n[profile roster]');
   const foreign = card.normalizeProfileRoster({ preset: 'p' }, {
     defaultProfileId: 'standard',
     profiles: [
-      { id: 'oh-my-dsh-slim', displayName: 'Minimal Role Delegation', isDefaultForNewSessions: false },
+      { id: 'oh-my-opencode-slim-dsh', displayName: 'Minimal Role Delegation', isDefaultForNewSessions: false },
       { id: 'profile-x', displayName: 'X', isDefaultForNewSessions: false, revision: 'r1' },
     ],
   });
@@ -402,13 +402,13 @@ console.log('\n[mergeProfileConfig]');
 console.log('\n[validateProfileName / draftToConfig]');
 {
   const roster = {
-    profiles: [{ id: 'oh-my-dsh-slim', displayName: '极简角色委派' }, { id: 'profile-x', displayName: 'GPT 系列' }],
+    profiles: [{ id: 'oh-my-opencode-slim-dsh', displayName: '极简角色委派' }, { id: 'profile-x', displayName: 'GPT 系列' }],
   };
   check(card.validateProfileName('  新配置  ', roster.profiles).valid === true, 'trimmed non-empty name is valid');
   check(card.validateProfileName('', roster.profiles).reason === 'required', 'empty name rejected');
   check(card.validateProfileName('x'.repeat(65), roster.profiles).reason === 'too-long', 'over-64 name rejected');
   check(card.validateProfileName('gpt 系列', roster.profiles).reason === 'conflict', 'duplicate name (case-insensitive) rejected');
-  check(card.validateProfileName('极简角色委派', roster.profiles, 'oh-my-dsh-slim').valid === true, 'same profile renaming to its own name is allowed');
+  check(card.validateProfileName('极简角色委派', roster.profiles, 'oh-my-opencode-slim-dsh').valid === true, 'same profile renaming to its own name is allowed');
 
   const BASE = {
     preset: 'p',
@@ -476,7 +476,7 @@ console.log('\n[profile RPC adapter]');
         responses.push({ path, method, payload });
         if (forced !== undefined) return Promise.resolve(forced);
         const table = {
-          'profile-list': { ok: true, value: { profiles: [], defaultProfileId: 'oh-my-dsh-slim' } },
+          'profile-list': { ok: true, value: { profiles: [], defaultProfileId: 'oh-my-opencode-slim-dsh' } },
           'profile-create': { ok: true, value: { id: 'profile-x-123', displayName: 'X', revision: 'none' } },
           'profile-save': { ok: true, value: { id: 'profile-x-123', revision: 'r2' } },
           'profile-set-default': { ok: true, value: { profileId: 'profile-x-123' } },
@@ -489,7 +489,7 @@ console.log('\n[profile RPC adapter]');
   const adapter = card.createProfileAdapter(connection);
   check(typeof adapter?.list === 'function', 'adapter built over the rpc channel');
   const listed = await adapter.list();
-  check(listed.defaultProfileId === 'oh-my-dsh-slim', 'list unwraps the envelope value');
+  check(listed.defaultProfileId === 'oh-my-opencode-slim-dsh', 'list unwraps the envelope value');
   check(responses[0].path === '/omds' && responses[0].method === 'profile-list', 'calls /omds with the endpoint name');
   const saved = await adapter.save({ id: 'profile-x-123' });
   check(saved.revision === 'r2', 'save unwraps the envelope value');
@@ -515,19 +515,19 @@ console.log('\n[profile RPC adapter]');
 console.log('\n[ProfileSelect sentinel]');
 {
   const element = card.ProfileSelect({
-    profiles: [{ id: 'oh-my-dsh-slim', displayName: '极简角色委派', isDefaultForNewSessions: true, kind: 'bundled' }],
-    selectedId: 'oh-my-dsh-slim',
+    profiles: [{ id: 'oh-my-opencode-slim-dsh', displayName: '极简角色委派', isDefaultForNewSessions: true, kind: 'bundled' }],
+    selectedId: 'oh-my-opencode-slim-dsh',
     onChange: () => {},
     disabled: false,
     t: (key) => key,
   });
   const options = element.children.flat();
   const values = options.map((child) => child?.props?.value).filter(Boolean);
-  check(values.join(',') === 'oh-my-dsh-slim,__sep__,__new__',
+  check(values.join(',') === 'oh-my-opencode-slim-dsh,__sep__,__new__',
     `dropdown always carries the new-config sentinel after a separator (${values.join(',')})`);
   check(options[0]?.children?.[0] === '极简角色委派 · newSessionDefault', 'default-for-new-sessions marker rendered on the bundled option');
   check(options[1]?.props?.disabled === true, 'separator option is disabled (visual divider)');
-  check(options[2]?.children?.[0] === '+ newProfile（newProfileHint）' && element.props.value === 'oh-my-dsh-slim', 'sentinel label carries the editable hint; select shows the current profile');
+  check(options[2]?.children?.[0] === '+ newProfile（newProfileHint）' && element.props.value === 'oh-my-opencode-slim-dsh', 'sentinel label carries the editable hint; select shows the current profile');
   check(element.props.style.background === 'var(--dsw-alias-bg-layer-3)',
     'the profile select paints an opaque surface (the native popup inherits it — issue #12)');
 }
@@ -561,26 +561,26 @@ console.log('\n[default action + initial selection]');
   check(card.deleteErrorKey({ code: 'PROFILE_CONFLICT' }) === 'conflict', 'stale revision maps to the conflict copy');
   check(card.deleteErrorKey(new Error('boom')) === 'failed', 'unknown failure falls back to a generic message');
 
-  const bundled = { id: 'oh-my-dsh-slim', kind: 'bundled' };
+  const bundled = { id: 'oh-my-opencode-slim-dsh', kind: 'bundled' };
   const a = { id: 'profile-a', kind: 'custom', revision: 'r1' };
   const b = { id: 'profile-b', kind: 'custom', revision: 'r1' };
   const roster = (profiles, defaultProfileId) => ({ profiles, defaultProfileId });
 
-  check(card.resolveInitialSelection('oh-my-dsh-slim', roster([bundled, a], 'profile-a')) === 'profile-a',
+  check(card.resolveInitialSelection('oh-my-opencode-slim-dsh', roster([bundled, a], 'profile-a')) === 'profile-a',
     'roster loaded → dropdown opens on the known new-session default');
-  check(card.resolveInitialSelection('oh-my-dsh-slim', roster([bundled, a], 'standard')) === 'oh-my-dsh-slim',
+  check(card.resolveInitialSelection('oh-my-opencode-slim-dsh', roster([bundled, a], 'standard')) === 'oh-my-opencode-slim-dsh',
     'foreign native default (standard) never becomes a selection');
-  check(card.resolveInitialSelection('oh-my-dsh-slim', roster([bundled], 'oh-my-dsh-slim')) === 'oh-my-dsh-slim',
+  check(card.resolveInitialSelection('oh-my-opencode-slim-dsh', roster([bundled], 'oh-my-opencode-slim-dsh')) === 'oh-my-opencode-slim-dsh',
     'bundled default → stays on the bundled profile');
   check(card.resolveInitialSelection('profile-a', roster([bundled, a, b], 'profile-b')) === 'profile-a',
     'manual selection is never overridden by the default');
   check(card.resolveInitialSelection('standard', roster([bundled, a], 'profile-a')) === 'profile-a',
     'stale foreign current heals to the known default');
-  check(card.resolveInitialSelection('profile-gone', roster([bundled, a], undefined)) === 'oh-my-dsh-slim',
+  check(card.resolveInitialSelection('profile-gone', roster([bundled, a], undefined)) === 'oh-my-opencode-slim-dsh',
     'removed custom profile falls back to bundled');
   check(card.resolveInitialSelection('__new__', roster([bundled, a], 'profile-a')) === '__new__',
     'new-profile draft is never replaced');
-  check(card.resolveInitialSelection('oh-my-dsh-slim', undefined) === 'oh-my-dsh-slim',
+  check(card.resolveInitialSelection('oh-my-opencode-slim-dsh', undefined) === 'oh-my-opencode-slim-dsh',
     'unknown roster → bundled fallback (no default data)');
   check(card.selectionInRoster('profile-a', roster([bundled, a])) === true, 'selectionInRoster accepts a roster profile');
   check(card.selectionInRoster('standard', roster([bundled, a])) === false, 'selectionInRoster rejects a foreign id');
@@ -589,11 +589,11 @@ console.log('\n[default action + initial selection]');
 
 console.log('\n[profile save mode]');
 {
-  check(card.profileSaveMode('oh-my-dsh-slim', { id: 'oh-my-dsh-slim', kind: 'bundled' }) === 'bundled', 'bundled save mode');
+  check(card.profileSaveMode('oh-my-opencode-slim-dsh', { id: 'oh-my-opencode-slim-dsh', kind: 'bundled' }) === 'bundled', 'bundled save mode');
   check(card.profileSaveMode('profile-a', { id: 'profile-a', kind: 'custom', revision: 'r1' }) === 'custom', 'custom save mode requires a revision');
   check(card.profileSaveMode('profile-a', { id: 'profile-a', kind: 'custom' }) === 'invalid', 'custom without revision is invalid');
   check(card.profileSaveMode('__new__', { id: '__new__', kind: 'draft' }) === 'create', 'draft opens the naming dialog');
-  check(card.profileSaveMode('standard', { id: 'oh-my-dsh-slim', kind: 'bundled' }) === 'invalid', 'fallback profile saved under a foreign id is invalid (the 0.8.0 bug)');
+  check(card.profileSaveMode('standard', { id: 'oh-my-opencode-slim-dsh', kind: 'bundled' }) === 'invalid', 'fallback profile saved under a foreign id is invalid (the 0.8.0 bug)');
   check(card.profileSaveMode('profile-a', undefined) === 'invalid', 'missing profile is invalid');
 }
 
@@ -997,7 +997,7 @@ console.log('\n[rc.2 contract + manifest metadata]');
 {
   const events = runApply(card);
   check(card.inject.includes('configForms') && !card.inject.includes('settingsScope'), 'rc.2 configForms service replaces the removed settingsScope');
-  check(events.served?.join(',') === 'oh-my-dsh-slim', 'card is registered only while its namespace is served');
+  check(events.served?.join(',') === 'oh-my-opencode-slim-dsh', 'card is registered only while its namespace is served');
   check(events.disposers?.length === 1, 'whileServed lifecycle disposer is owned by ctx.effect');
   events.disposers?.forEach((dispose) => dispose());
   check(events.disposed === true, 'disposing the client removes its whileServed registration');

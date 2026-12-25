@@ -50,7 +50,7 @@ export const name = 'omds-role-subagent';
 export const inject = ['loader', 'tools', 'subagents', 'systemPrompt', 'sessionProjections'];
 
 /** Prefix of the machine-readable role marker carried inside every role persona. */
-export const ROLE_MARKER_PREFIX = 'oh-my-dsh-slim-role:';
+export const ROLE_MARKER_PREFIX = 'oh-my-opencode-slim-dsh-role:';
 
 /** Stock background note, so a wrapped tool advertises the same lifecycle. */
 // Lifecycle, route-selection and provider wording are retained from the host
@@ -319,12 +319,12 @@ export function stockConfig(config, context) {
  */
 export function resolveRole(config, ctx) {
   if (config === null || config === undefined || typeof config !== 'object') {
-    throw new Error('oh-my-dsh-slim: a role row needs a config object with a \`definition\`');
+    throw new Error('oh-my-opencode-slim-dsh: a role row needs a config object with a \`definition\`');
   }
   const definition = config.definition ?? {};
   const row = ROLE_TABLE[definition.roleId];
   if (row === undefined) {
-    throw new Error('oh-my-dsh-slim: unknown role "' + String(definition.roleId) + '"; known roles: ' + roleIds().join(', '));
+    throw new Error('oh-my-opencode-slim-dsh: unknown role "' + String(definition.roleId) + '"; known roles: ' + roleIds().join(', '));
   }
   const preset = loadConfig(ctx);
   const roleConfig = preset.roles[row.roleId] ?? {};
@@ -342,7 +342,7 @@ export function resolveRole(config, ctx) {
     agentOptions.model = model;
   } else if (text(model) !== text(provider)) {
     ctx?.logger?.warn?.(
-      'oh-my-dsh-slim: role "' + row.roleId + '" configures only ' + (text(model) ? 'model' : 'provider') +
+      'oh-my-opencode-slim-dsh: role "' + row.roleId + '" configures only ' + (text(model) ? 'model' : 'provider') +
       '; a route needs both, so this role inherits the session model instead',
     );
   }
@@ -472,7 +472,7 @@ export function patchedContext(ctx, seen, wanted, agents = new WeakMap()) {
 async function loadStock(ctx) {
   const host = await hostImport(ctx, '@deepseek-ai/dsh-tool-subagent');
   if (host === null || host === undefined || typeof host.apply !== 'function') {
-    throw new Error('oh-my-dsh-slim: the host does not expose @deepseek-ai/dsh-tool-subagent/apply; this DSH build is not supported by preset roles');
+    throw new Error('oh-my-opencode-slim-dsh: the host does not expose @deepseek-ai/dsh-tool-subagent/apply; this DSH build is not supported by preset roles');
   }
   return host;
 }
@@ -491,7 +491,7 @@ export function createRolePlugin(rawConfig) {
       bindProfileContext(ctx, rawConfig.profileId);
       const role = resolveRole(rawConfig, ctx);
       if (!role.enabled) {
-        ctx.logger?.info?.('oh-my-dsh-slim: role "' + role.roleId + '" is disabled by configuration; its tool is not mounted');
+        ctx.logger?.info?.('oh-my-opencode-slim-dsh: role "' + role.roleId + '" is disabled by configuration; its tool is not mounted');
         return;
       }
       const stock = await loadStock(ctx);
@@ -530,7 +530,7 @@ export function createRolePlugin(rawConfig) {
         // would create children with no label, which role-composition must then
         // skip — and a skipped child runs with the parent's full tool surface.
         // Refusing to mount the role tool is the only safe outcome.
-        throw new Error('oh-my-dsh-slim: the host did not register "' + role.toolName + '" through the intercepted path; refusing to mount an unlabelled role tool (a child created by it would bypass the role restriction)');
+        throw new Error('oh-my-opencode-slim-dsh: the host did not register "' + role.toolName + '" through the intercepted path; refusing to mount an unlabelled role tool (a child created by it would bypass the role restriction)');
       }
     },
   };

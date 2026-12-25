@@ -2,6 +2,10 @@
 
 > Version labels: this release is published as `0.6.1`; `0.6.1-native.1/2/3` were the contributor's
 > pre-release iteration labels used during review. Historical references below keep those labels.
+>
+> Rename note: this audit documents releases up to 0.10.0, which shipped as the npm package
+> `oh-my-dsh-slim` with rows, preset id and settings namespace of the same name. From 0.11.0 the package
+> is `oh-my-opencode-slim-dsh`; identifiers quoted below are the ones in force at the time of each check.
 
 ## 0.7.0 addendum (2026-10-19): DSH 0.2.1
 

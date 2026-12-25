@@ -1,13 +1,13 @@
-# oh-my-dsh-slim bundle patch (repository manifest)
+# oh-my-opencode-slim-dsh bundle patch (repository manifest)
 #
 # DSH 0.2.0 loads agent presets declaratively: a bundle patch inserts an
 # `@deepseek-ai/dsh-agent-preset` row whose `config.plugins` IS the preset. This
-# row IS the preset "oh-my-dsh-slim" — there is no directory under
+# row IS the preset "oh-my-opencode-slim-dsh" — there is no directory under
 # $DSH_HOME/.agent-presets and nothing is copied at runtime.
 #
 # Install:
-#   dsh plugin --profile <non-desktop-profile> add oh-my-dsh-slim@0.10.0
-# Use this spec from this repository (SummerTea/oh-my-dsh-slim); before release,
+#   dsh plugin --profile <non-desktop-profile> add oh-my-opencode-slim-dsh@0.11.0
+# Use this spec from this repository (SummerTea/oh-my-opencode-slim-dsh); before release,
 # install an explicitly reviewed commit, never a moving development branch.
 # Desktop installs/updates are managed only through its plugin manager.
 # or add this repository's path to the profile's `dsh.profile.bundles`. Either
@@ -24,9 +24,9 @@
 # The shipped npm package carries the same declaration; test/package.test.mjs
 # verifies that the two export maps resolve the same source modules.
 - insert:
-    - id: preset-oh-my-dsh-slim
-      name: 'oh-my-dsh-slim/preset'
-    - id: oh-my-dsh-slim-profiles
-      name: 'oh-my-dsh-slim/profile-registry'
-    - id: oh-my-dsh-slim
-      name: 'oh-my-dsh-slim'
+    - id: preset-oh-my-opencode-slim-dsh
+      name: 'oh-my-opencode-slim-dsh/preset'
+    - id: oh-my-opencode-slim-dsh-profiles
+      name: 'oh-my-opencode-slim-dsh/profile-registry'
+    - id: oh-my-opencode-slim-dsh
+      name: 'oh-my-opencode-slim-dsh'

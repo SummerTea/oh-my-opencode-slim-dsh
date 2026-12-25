@@ -58,10 +58,10 @@ export async function apply(ctx, config = {}) {
   const scope = await hostImport(ctx, '@deepseek-ai/dsh-scope');
   const mcp = await hostImport(ctx, '@deepseek-ai/dsh-mcp-client');
   if (typeof scope.scopeOf !== 'function' || typeof scope.scopeChainOf !== 'function' || typeof mcp.apply !== 'function') {
-    throw new Error('oh-my-dsh-slim: role MCP requires native dsh-scope and dsh-mcp-client APIs');
+    throw new Error('oh-my-opencode-slim-dsh: role MCP requires native dsh-scope and dsh-mcp-client APIs');
   }
   const composition = scope.scopeOf(ctx);
-  if (composition === undefined) throw new Error('oh-my-dsh-slim: role MCP must mount in the scoped agent preset composition');
+  if (composition === undefined) throw new Error('oh-my-opencode-slim-dsh: role MCP must mount in the scoped agent preset composition');
   const preStepWait = waitsBeforeStep(ctx);
   const entries = new Map();
   const departed = new WeakSet();

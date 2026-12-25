@@ -50,7 +50,7 @@ function loadPatch(relativePath) {
 }
 
 test('only the companion uses the client-bearing root package; non-client rows use exported subpaths', () => {
-  const expected = ['oh-my-dsh-slim/preset', 'oh-my-dsh-slim/profile-registry', 'oh-my-dsh-slim'];
+  const expected = ['oh-my-opencode-slim-dsh/preset', 'oh-my-opencode-slim-dsh/profile-registry', 'oh-my-opencode-slim-dsh'];
   for (const patch of ['cordis.patch.yml', 'npm-package/cordis.patch.yml']) {
     assert.deepEqual(loadPatch(patch).map(row => row.name), expected);
   }
@@ -94,8 +94,8 @@ test('both bundle patches declare the same preset row', () => {
  */
 async function loadPresetDeclaration() {
   const rows = loadPatch('npm-package/cordis.patch.yml');
-  const row = rows.find((candidate) => candidate.id === 'preset-oh-my-dsh-slim');
-  assert.equal(row.name, 'oh-my-dsh-slim/preset');
+  const row = rows.find((candidate) => candidate.id === 'preset-oh-my-opencode-slim-dsh');
+  assert.equal(row.name, 'oh-my-opencode-slim-dsh/preset');
   const module = await import(pathToFileURL(join(root, 'npm-package', 'preset', 'preset.js')).href);
   assert.equal(typeof module.apply, 'function', 'preset.js must export the plugin apply() a row can mount');
   assert.deepEqual(module.inject, ['agentPresets', 'loader'], 'preset.js registers through the preset registry service');
@@ -107,9 +107,9 @@ async function loadPresetDeclaration() {
 
 test('the preset row points at the authored preset module', async () => {
   const declaration = await loadPresetDeclaration();
-  assert.equal(declaration.id, 'preset-oh-my-dsh-slim');
+  assert.equal(declaration.id, 'preset-oh-my-opencode-slim-dsh');
   assert.equal(declaration.name, '@deepseek-ai/dsh-agent-preset');
-  assert.equal(declaration.config.id, 'oh-my-dsh-slim');
+  assert.equal(declaration.config.id, 'oh-my-opencode-slim-dsh');
   assert.ok(declaration.config.plugins.length > 0, 'the preset declares plugins');
   for (const row of declaration.config.plugins) {
     assert.ok(typeof row.name === 'string' && row.name.length > 0, 'plugin row ' + String(row.id) + ' names a plugin');

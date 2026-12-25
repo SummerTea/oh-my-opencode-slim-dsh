@@ -20,7 +20,7 @@
 // the probe waits before reading; an early read reports an empty roster.
 export const name = 'probe-declarative-host';
 
-const NS = 'oh-my-dsh-slim';
+const NS = 'oh-my-opencode-slim-dsh';
 
 function methodsOf(service) {
   if (service === null || service === undefined) return [];

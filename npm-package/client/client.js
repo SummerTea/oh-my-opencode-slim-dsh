@@ -1,4 +1,4 @@
-// oh-my-dsh-slim settings card — the browser half of the npm package.
+// oh-my-opencode-slim-dsh settings card — the browser half of the npm package.
 //
 // A hand-written ModuleLoader bundle (archive/docs/PLAN-CONFIG-CARD.md §2): no build chain,
 // no JSX. React and the UI primitives are host-provided platform seeds; the
@@ -17,7 +17,7 @@
 // fence, and creating one first copies the bundled preset under a generated
 // stable id (display name only — no id field, no pinyin/translation deps).
 window.__ModuleLoader__.load({
-  id: 'oh-my-dsh-slim',
+  id: 'oh-my-opencode-slim-dsh',
   factory: (require) => {
     var module = { exports: {} };
     var exports = module.exports;
@@ -38,12 +38,12 @@ window.__ModuleLoader__.load({
       get: (target, prop) => (prop in target ? target[prop] : MISSING_PRIMITIVE),
     });
 
-    const NS = 'oh-my-dsh-slim';
+    const NS = 'oh-my-opencode-slim-dsh';
     // Shipped package version, shown in the card header. The browser bundle has
     // no build step or package metadata, so this is a literal; T0 and
     // client-card.test.mjs compare it with package.json so a release bump
     // cannot silently leave the header stale.
-    const VERSION = '0.10.0';
+    const VERSION = '0.11.0';
     const ROLE_IDS = ['oracle', 'designer', 'fixer', 'explorer', 'fast-generic'];
     const ROLE_DESC_KEYS = {
       oracle: 'roleOracle',
@@ -249,7 +249,7 @@ window.__ModuleLoader__.load({
     // Profile management lives behind the /omds RPC (registered by the seeder
     // host half). The card never writes a native preset directory itself — no
     // id field, no path, just the display name the user types.
-    const BUNDLED_PROFILE_ID = 'oh-my-dsh-slim';
+    const BUNDLED_PROFILE_ID = 'oh-my-opencode-slim-dsh';
     const BUNDLED_PROFILE_NAME = '极简角色委派';
     const NEW_PROFILE_SENTINEL = '__new__';
     const PROFILE_RPC_PATH = '/omds';
@@ -1805,7 +1805,7 @@ window.__ModuleLoader__.load({
       },
         React.createElement('span', { style: { display: 'flex', flexDirection: 'column', gap: 4, flex: 1, minWidth: 0 } },
           React.createElement('span', { style: { display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 } },
-            React.createElement('span', { style: { fontSize: 15, fontWeight: 600, lineHeight: '1.4', color: color.text } }, 'oh-my-dsh-slim'),
+            React.createElement('span', { style: { fontSize: 15, fontWeight: 600, lineHeight: '1.4', color: color.text } }, 'oh-my-opencode-slim-dsh'),
             React.createElement('span', {
               style: {
                 fontSize: 11, lineHeight: '16px', padding: '1px 6px', borderRadius: 999,
@@ -2010,10 +2010,10 @@ window.__ModuleLoader__.load({
     function apply(ctx) {
       const gaps = missingPrimitives(uiPrimitives);
       if (gaps.length > 0) {
-        console.warn('[oh-my-dsh-slim] host ui-primitives missing ' + gaps.join(', ') + ' — settings card disabled');
+        console.warn('[oh-my-opencode-slim-dsh] host ui-primitives missing ' + gaps.join(', ') + ' — settings card disabled');
         return;
       }
-      ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'oh-my-dsh-slim: dictionaries');
+      ctx.effect(() => ctx.locale.register(NS, { zh, en }), 'oh-my-opencode-slim-dsh: dictionaries');
       const t = ctx.locale.bind(NS);
       let modelsFace;
       let sessionFace;
@@ -2037,7 +2037,7 @@ window.__ModuleLoader__.load({
                 modelsFace = undefined;
                 notifyCatalog();
               }
-            }, 'oh-my-dsh-slim: remote.models');
+            }, 'oh-my-opencode-slim-dsh: remote.models');
           });
         } catch {}
         try {
@@ -2051,7 +2051,7 @@ window.__ModuleLoader__.load({
                 sessionFace = undefined;
                 notifyCatalog();
               }
-            }, 'oh-my-dsh-slim: remote.session');
+            }, 'oh-my-opencode-slim-dsh: remote.session');
           });
         } catch {}
       }
@@ -2061,7 +2061,7 @@ window.__ModuleLoader__.load({
         return undefined;
       };
       if (typeof ctx.remote?.$on === 'function') {
-        ctx.effect(() => ctx.remote.$on('llm/adapters-updated', notifyCatalog), 'oh-my-dsh-slim: catalog updates');
+        ctx.effect(() => ctx.remote.$on('llm/adapters-updated', notifyCatalog), 'oh-my-opencode-slim-dsh: catalog updates');
       }
       // DSH desktop renders plugin configuration as a settings page: the
       // settings shell draws the active `settings.section` entry (its own
@@ -2076,7 +2076,7 @@ window.__ModuleLoader__.load({
         label: () => BUNDLED_PROFILE_NAME,
         locale: NS,
         inject: () => ({ t }),
-      }, () => React.createElement(SettingsCard, { t, scope, connection: ctx.connection, fetchModelCatalog, subscribeCatalog })))), 'oh-my-dsh-slim: settings page');
+      }, () => React.createElement(SettingsCard, { t, scope, connection: ctx.connection, fetchModelCatalog, subscribeCatalog })))), 'oh-my-opencode-slim-dsh: settings page');
     }
 
     exports.name = name;

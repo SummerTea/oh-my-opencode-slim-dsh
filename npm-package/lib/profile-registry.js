@@ -6,7 +6,7 @@ import { resolvedDefinition } from '../preset/preset.js';
 import { loadHostSchema } from './config-settings.js';
 import { hostBaseUrl } from '../preset/bridge.js';
 
-export const ENTRY_ID = 'oh-my-dsh-slim-profiles';
+export const ENTRY_ID = 'oh-my-opencode-slim-dsh-profiles';
 export const name = 'omds-profile-registry';
 export const inject = ['agentPresets', 'loader', 'configEditor'];
 const z = await loadHostSchema({ hostBase: hostBaseUrl() });
@@ -83,9 +83,9 @@ export function makeProfileEndpoints({ agentPresets, getSettings, getEditor }) {
   const validate = config => { try { validateConfigDocument(config); } catch (error) { throw profileError('PROFILE_INVALID_CONFIG', `profile configuration rejected: ${error.message}`); } };
   return {
     async list() {
-      const profiles = [{ id: 'oh-my-dsh-slim', displayName: '极简角色委派', kind: 'bundled', isDefaultForNewSessions: agentPresets.defaultId === 'oh-my-dsh-slim' }];
+      const profiles = [{ id: 'oh-my-opencode-slim-dsh', displayName: '极简角色委派', kind: 'bundled', isDefaultForNewSessions: agentPresets.defaultId === 'oh-my-opencode-slim-dsh' }];
       for (const [id, record] of Object.entries(records())) profiles.push({ id, displayName: record.displayName, kind: 'custom', isDefaultForNewSessions: agentPresets.defaultId === id, revision: revisionForConfig(record.config), config: record.config, needsMigration: false });
-      return { profiles, defaultProfileId: agentPresets.defaultId ?? 'oh-my-dsh-slim' };
+      return { profiles, defaultProfileId: agentPresets.defaultId ?? 'oh-my-opencode-slim-dsh' };
     },
     async create({ displayName, config }) {
       const name = normalizeDisplayName(displayName), id = profileIdForDisplayName(name);
@@ -141,7 +141,7 @@ export function makeProfileEndpoints({ agentPresets, getSettings, getEditor }) {
       return removed;
     },
     async setDefault({ profileId }) {
-      if (profileId !== 'oh-my-dsh-slim' && !records()[profileId]) throw profileError('PROFILE_NOT_FOUND', `profile "${profileId}" does not exist`);
+      if (profileId !== 'oh-my-opencode-slim-dsh' && !records()[profileId]) throw profileError('PROFILE_NOT_FOUND', `profile "${profileId}" does not exist`);
       await agentPresets.resolve(profileId);
       const settings = getSettings?.();
       const descriptor = settings?.describe().find(row => row.ns === 'agent-preset-registry');

@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { buildConfigSchema, loadHostSchema, readHostConfig, importLegacyConfig, wireConfigSettings } from '../npm-package/lib/config-settings.js';
 
 function hostSettings(user = {}, value = user) {
-  const row = { ns: 'oh-my-dsh-slim', revision: 7, user, value };
+  const row = { ns: 'oh-my-opencode-slim-dsh', revision: 7, user, value };
   return {
     row, calls: [], describe() { return [row]; },
     async update(ns, patch, expected) {
@@ -21,7 +21,7 @@ function hostSettings(user = {}, value = user) {
 function fixture(t, document) {
   const dir = mkdtempSync(join(tmpdir(), 'omds-settings-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const path = join(dir, 'oh-my-dsh-slim.json');
+  const path = join(dir, 'oh-my-opencode-slim-dsh.json');
   writeFileSync(path, typeof document === 'string' ? document : JSON.stringify(document));
   return path;
 }
@@ -76,7 +76,7 @@ test('legacy JSON imports into empty user layer despite inherited values; file u
   const original = readFileSync(path, 'utf8');
   const settings = hostSettings({}, { preset: 'inherited' });
   assert.equal(await importLegacyConfig(settings, { path, validate }), true);
-  assert.deepEqual(settings.calls[0], { ns: 'oh-my-dsh-slim', patch: doc, expected: 7 });
+  assert.deepEqual(settings.calls[0], { ns: 'oh-my-opencode-slim-dsh', patch: doc, expected: 7 });
   assert.equal(readFileSync(path, 'utf8'), original);
   assert.equal(await importLegacyConfig(settings, { path, validate }), false);
   assert.equal(settings.calls.length, 1);

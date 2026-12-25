@@ -1,6 +1,6 @@
 ---
 name: worktrees
-description: Manage Git worktrees as oh-my-dsh-slim safe isolated coding lanes for complex, risky, or parallel work.
+description: Manage Git worktrees as oh-my-opencode-slim-dsh safe isolated coding lanes for complex, risky, or parallel work.
 ---
 
 # Worktrees Orchestration Protocol
@@ -89,10 +89,10 @@ lines below, never duplicate entries or modify unrelated rules. This keeps lane
 artifacts out of git.
 
 ```gitignore
-# BEGIN oh-my-dsh-slim worktrees
+# BEGIN oh-my-opencode-slim-dsh worktrees
 .slim/worktrees/
 .slim/worktrees.json
-# END oh-my-dsh-slim worktrees
+# END oh-my-opencode-slim-dsh worktrees
 ```
 
 ---

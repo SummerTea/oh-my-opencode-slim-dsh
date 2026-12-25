@@ -161,7 +161,7 @@ export async function composeChild(agent, ctx, scopeOrFn) {
     });
   } catch (error) {
     // Cosmetic: the child keeps the inherited prompt but stays functional.
-    ctx.logger?.warn?.('oh-my-dsh-slim: role "%s": persona section failed: %s', roleId, String(error?.message ?? error));
+    ctx.logger?.warn?.('oh-my-opencode-slim-dsh: role "%s": persona section failed: %s', roleId, String(error?.message ?? error));
   }
 
   const filter = roleFilter(roleId, roleConfig);
@@ -185,5 +185,5 @@ export async function apply(ctx, config = {}) {
   // dispatch, and a rejected restrict/skill-filter must reject that announcement
   // so the delegation fails (fail closed). Only the persona section fails open.
   ctx.effect(() => ctx.on('agent/created', ({ agent }) => composeChild(agent, ctx, scope)),
-    'oh-my-dsh-slim: role composition');
+    'oh-my-opencode-slim-dsh: role composition');
 }

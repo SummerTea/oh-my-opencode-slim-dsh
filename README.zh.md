@@ -1,6 +1,6 @@
-# oh-my-dsh-slim
+# oh-my-opencode-slim-dsh
 
-**oh-my-dsh-slim · 0.10.0 · DSH 0.2 / 0.3 兼容版本线**
+**oh-my-opencode-slim-dsh · 0.11.0 · DSH 0.2 / 0.3 兼容版本线**
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）中适配
 [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) 的角色委派体系：
@@ -10,14 +10,22 @@
 > **宿主范围：`>=0.2.0-rc.2 <0.4.0-0`；实测宿主：DSH 0.2.0-rc.2、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.1、0.2.2-rc.4（完整零模型矩阵）、0.3.0-rc.2（完整单元测试与全部 6 路零模型已安装宿主 smoke）；0.3.0-rc.4 已在 macOS 桌面 App 上实机验证（挂载、5 个角色工具、两个角色共 4 次委派、设置卡片）。DSH 0.2.2-rc.3 另在官方桌面以 3 路真实委派验证。**
 > 门禁覆盖 `[0.2.0-rc.2, 0.4.0-0)` 并包含预发布版本（与 DSH 的 `includePrerelease: true` 一致）；
 > 低于 `0.2.0-rc.2` 的旧宿主会被拒绝，高于或等于 `0.4.0-0` 的版本会记一条警告并 fail-open 继续启动，
-> 交由运行时能力检查兜底。升级策略：所需 API 不变时维持 0.2 / 0.3 版本线兼容，验证新宿主后才宣称实测支持。
-> **DSH ≤0.1.5 请继续使用 `oh-my-dsh-slim@0.5.3`。** 中间版本需要升级 DSH。
+> 交由运行时能力检查兜底。manifests 里把同一区间按版本线拆成多个分支，预发布宿主才能满足
+> `@deepseek-ai/*` peer 依赖而不是解析失败。
+> 升级策略：所需 API 不变时维持 0.2 / 0.3 版本线兼容，验证新宿主后才宣称实测支持。
+> **DSH ≤0.1.5 请继续使用 `oh-my-dsh-slim@0.5.3`**（更名前的包名）。中间版本需要升级 DSH。
 > 0.6.1 已通过 101 项自动测试、六项隔离已安装宿主基础组合 smoke，以及 web 组合传输层五项哨兵
 > （web smoke 已在普通 npm/CLI 宿主上独立复现）。用户接受中文待办网页的桌面委派复测为成功；
 > 尚未完成完整工具轨迹审计、浏览器渲染或在线 MCP 验收。安装或更新后必须**完整重启 DSH**。
 
 Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署名。
 见 [LICENSE](./LICENSE)。English version: [README.md](./README.md)。
+
+> **0.11.0（2026-12-25）：更名为 `oh-my-opencode-slim-dsh`。** 包名、三个 bundle 行、内置预设 id、
+> 设置命名空间与用户配置文件都从 `oh-my-dsh-slim` 迁出，以便在 DSH 插件市场上与上游
+> `ninipa/oh-my-dsh-slim` 明确区分。`/omds` RPC 路径、`omds-*` 行内标识与 `OH_MY_DSH_SLIM_*`
+> 环境变量按计划保持不变。迁移方式：安装新包名对应的版本并完整重启 DSH。旧行 id 下保存的设置、
+> 已创建的命名 profile 以及会话里的预设引用不会随更名迁移；0.10.0 及更早版本仍以 `oh-my-dsh-slim` 发布。
 
 > **0.10.0（2026-12-21）：回归原生委派，删掉宿主行补丁。** 移除 `subagent-result`、`early-close-context`
 > 与 `sandbox-strip` 三个行及其 761 行宿主代理代码：委派措辞、完成通知与沙箱改用 DSH 自己的
@@ -141,7 +149,7 @@ Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署�
 - 本预设随包移植了 `oh-my-opencode-slim` 的 9 个技能（`ai-estimates`、`clonedeps`、`codemap`、
   `deanchor`、`deepwork`、`simplify`、`step-back`、`verification-planning`、`worktrees`），
   通过 `omds-bundled-skills` 与宿主 `skill-filesystem` / `tool-skill` 行挂载。
-- **预设作用域隔离**：内置技能随 `preset-oh-my-dsh-slim`（「极简角色委派」）以及自定义命名配置
+- **预设作用域隔离**：内置技能随 `preset-oh-my-opencode-slim-dsh`（「极简角色委派」）以及自定义命名配置
   （`profile-*`）一起挂载；切换到 `standard` 或其他预设时不会加载这些内置技能。
 - **按角色技能白名单（`skills`）**：
   - `orchestrator` 默认 `["*"]`（放行全部可见技能）。
@@ -157,23 +165,24 @@ Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署�
 桌面 App 的 `desktop` profile **只能通过桌面插件管理器管理**，不能使用 `dsh plugin --profile desktop`。在管理器的安装入口填写固定版本：
 
 ```text
-oh-my-dsh-slim@0.10.0
+oh-my-opencode-slim-dsh@0.11.0
 ```
 
 请按发布说明中的明确版本安装，不要依赖浮动 tag，也不要替换为持续变动的开发分支。
 0.6.1 属于 DSH 0.2 版本线；DSH ≤0.1.5 用户继续留在 0.5.3。官方源码与发布标签见
-[SummerTea/oh-my-dsh-slim](https://github.com/SummerTea/oh-my-dsh-slim/releases)。
+[SummerTea/oh-my-opencode-slim-dsh](https://github.com/SummerTea/oh-my-opencode-slim-dsh/releases)。
+0.10.0 及更早的版本以旧包名 `oh-my-dsh-slim` 发布。
 
 以下 CLI 命令仅适用于非桌面管理的 profile：
 
 ```bash
-dsh plugin --profile <profile> add oh-my-dsh-slim@0.10.0
+dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.11.0
 ```
 
 本地 checkout 也可——安装仓库根目录即可，其 export map 提供与发布包相同的模块：
 
 ```bash
-dsh plugin --profile <profile> add /path/to/oh-my-dsh-slim
+dsh plugin --profile <profile> add /path/to/oh-my-opencode-slim-dsh
 ```
 
 `dsh plugin` 安装到 `$DSH_HOME/profiles/<profile>/`，并归并进 profile 的 `dsh.profile.bundles`
@@ -185,7 +194,7 @@ dsh plugin --profile <profile> add /path/to/oh-my-dsh-slim
 
 - **更新**：从官方发布说明选择已发布的明确版本。rc.2 桌面管理器可能要求先卸载再安装；
   请先备份设置，卸载时保留配置，完成后重启 DSH。
-- **卸载**：`dsh plugin --profile <profile> remove oh-my-dsh-slim`，然后重启。
+- **卸载**：`dsh plugin --profile <profile> remove oh-my-opencode-slim-dsh`，然后重启。
   不会播种预设目录；移除包不承诺删除原生用户设置或保留的旧 JSON。
 - **DSH ≤0.1.5：** 使用 `oh-my-dsh-slim@0.5.3`，按该历史版本的说明安装。
   本 0.6.x 版本线要求 DSH ≥0.2.0-rc.2；0.1.6/0.1.7 用户需要升级宿主。
@@ -198,9 +207,9 @@ dsh plugin --profile <profile> add /path/to/oh-my-dsh-slim
 
 ## 原生预设与设置
 
-组合包补丁声明 `preset-oh-my-dsh-slim`（`@deepseek-ai/dsh-agent-preset` 行）与 profile 平面的
+组合包补丁声明 `preset-oh-my-opencode-slim-dsh`（`@deepseek-ai/dsh-agent-preset` 行）与 profile 平面的
 伴生行 `omds-seeder`。预设的 `config.plugins` 就是其插件列表。各行以包的导出子路径命名
-（`oh-my-dsh-slim/preset`、`oh-my-dsh-slim/profile-registry`、`oh-my-dsh-slim`），由宿主的
+（`oh-my-opencode-slim-dsh/preset`、`oh-my-opencode-slim-dsh/profile-registry`、`oh-my-opencode-slim-dsh`），由宿主的
 export map 解析；只有包根入口贡献浏览器客户端模块。
 不会创建 `$DSH_HOME/.agent-presets/` 目录。
 
@@ -225,8 +234,8 @@ profile。**这不证明桌面 GUI 已自动渲染角色配置表单**；宿主�
 
 1. `OH_MY_DSH_SLIM_CONFIG` 指定文件（测试/CI）。
 2. 当前命名预设的持久化配置文档（包含空快照），或挂载副本旁存在的旧 `profile.json` 快照。
-3. DSH 原生插件设置 `oh-my-dsh-slim`。
-4. 无可用原生设置文档时回退到旧 `$DSH_HOME/oh-my-dsh-slim.json`。
+3. DSH 原生插件设置 `oh-my-opencode-slim-dsh`。
+4. 无可用原生设置文档时回退到旧 `$DSH_HOME/oh-my-opencode-slim-dsh.json`。
 5. 随包 defaults 与运行时基础值。
 
 旧 JSON **仅在原生 user layer 为空时导入**，绝不覆盖已有原生用户设置。导入会校验内容及 revision，
@@ -318,11 +327,11 @@ npm test
   角色体系与 persona 来源。
 - [ninipa/oh-my-dsh-slim](https://github.com/ninipa/oh-my-dsh-slim)：本仓库起步时基于的 DSH 移植版本。
   仅作来源说明：本仓库独立演进，不再跟随该项目。
-- [E2E-AK-OI/oh-my-dsh-slim](https://github.com/E2E-AK-OI/oh-my-dsh-slim)：通过 cherry-pick 引入的
+- [E2E-AK-OI/oh-my-opencode-slim-dsh](https://github.com/E2E-AK-OI/oh-my-opencode-slim-dsh)：通过 cherry-pick 引入的
   native foundation，保留原作者署名。此为来源说明，不代表本次兼容性更新完成了 E2E 验证。
-- [Lyrissonare/oh-my-dsh-slim](https://github.com/Lyrissonare/oh-my-dsh-slim)：研究 discovery workaround，
+- [Lyrissonare/oh-my-opencode-slim-dsh](https://github.com/Lyrissonare/oh-my-opencode-slim-dsh)：研究 discovery workaround，
   未引入运行时或包依赖。
-- [Henry-916/oh-my-dsh-slim](https://github.com/Henry-916/oh-my-dsh-slim)：0.6.x 原生兼容性更新的贡献者（已作为 PR #3 合并）。
+- [Henry-916/oh-my-opencode-slim-dsh](https://github.com/Henry-916/oh-my-opencode-slim-dsh)：0.6.x 原生兼容性更新的贡献者（已作为 PR #3 合并）。
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)：宿主平台。
 
 当前兼容性变更与明确标记的上游历史记录见 [CHANGELOG.md](./CHANGELOG.md)。许可证：[MIT](./LICENSE)。

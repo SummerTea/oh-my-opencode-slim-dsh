@@ -21,6 +21,19 @@ export const MIN_HOST_VERSION = '0.2.0-rc.2';
 export const MAX_HOST_VERSION_EXCLUSIVE = '0.4.0-0';
 
 /**
+ * The npm/pnpm-facing form of the same range, for `engines.dsh` and the nine
+ * `@deepseek-ai/*` peers. Plain semver only lets a prerelease satisfy a range
+ * when some comparator carries a prerelease tag on that exact
+ * [major, minor, patch] tuple, so `>=0.2.0-rc.2 <0.4.0-0` alone silently
+ * excludes every 0.3.0-* build and users hit ERESOLVE. Each branch therefore
+ * names one release line we actually support, so its prereleases are admitted.
+ * This cannot cover a prerelease on a future line (for example a hypothetical
+ * 0.2.3-rc.1); the runtime gate still admits that build, and these peers are
+ * optional, so the mismatch warns instead of blocking the install.
+ */
+export const HOST_RANGE = `>=${MIN_HOST_VERSION} <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <${MAX_HOST_VERSION_EXCLUSIVE}`;
+
+/**
  * Stable core version of the declarative preset line. Admission uses the
  * prerelease-aware minimum above, not this stable core marker.
  */
@@ -136,7 +149,7 @@ export function hostVerdict(host = detectHostDshVersion()) {
       status: 'unknown',
       host,
       message:
-        'oh-my-dsh-slim could not read the DSH version; version checking is fail-open. '
+        'oh-my-opencode-slim-dsh could not read the DSH version; version checking is fail-open. '
         + 'Check that DSH >= ' + MIN_HOST_VERSION + ' is running if native preset services are unavailable.',
     };
   }
@@ -145,7 +158,7 @@ export function hostVerdict(host = detectHostDshVersion()) {
       status: 'older',
       host,
       message:
-        'oh-my-dsh-slim requires DSH >= ' + MIN_HOST_VERSION + ' (this host: DSH ' + host + '). '
+        'oh-my-opencode-slim-dsh requires DSH >= ' + MIN_HOST_VERSION + ' (this host: DSH ' + host + '). '
         + 'For DSH <=0.1.5 use oh-my-dsh-slim@0.5.3; otherwise upgrade DSH to '
         + MIN_HOST_VERSION + ' or a host admitted by >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE + '.',
     };
@@ -155,7 +168,7 @@ export function hostVerdict(host = detectHostDshVersion()) {
       status: 'unverified',
       host,
       message:
-        'oh-my-dsh-slim is tested on DSH >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE
+        'oh-my-opencode-slim-dsh is tested on DSH >= ' + MIN_HOST_VERSION + ' < ' + MAX_HOST_VERSION_EXCLUSIVE
         + ' (this host: DSH ' + host + '; verified: ' + VERIFIED_HOST_VERSIONS.join(', ') + '); '
         + 'proceeding fail-open and relying on runtime capability checks.',
     };
@@ -186,7 +199,7 @@ export function assertHostCompatible(options = {}) {
 export function assertNativePresetRegistry(ctx) {
   const verdict = assertHostCompatible({ ctx });
   if (typeof ctx?.agentPresets?.register !== 'function') {
-    throw new Error('oh-my-dsh-slim requires the native agent preset registry on DSH >= '
+    throw new Error('oh-my-opencode-slim-dsh requires the native agent preset registry on DSH >= '
       + MIN_HOST_VERSION + '. For DSH <=0.1.5 use oh-my-dsh-slim@0.5.3; '
       + 'otherwise upgrade DSH and enable its native agent preset registry.');
   }

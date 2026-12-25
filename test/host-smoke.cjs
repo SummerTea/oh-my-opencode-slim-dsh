@@ -40,10 +40,10 @@ const hostImport = name => import(pathToFileURL(requireHost.resolve(name)).href)
   fs.writeFileSync(configPath, yaml.dump(rows));
   const packageDir = path.resolve(__dirname, '../npm-package');
   const patches = [{ insert: [
-   { id: 'oh-my-dsh-slim-profiles', name: pathToFileURL(path.join(packageDir, 'lib/profile-registry.js')).href },
-   { id: 'agent-preset-registry', name: '@deepseek-ai/dsh-agent-preset-registry', config: { default: 'oh-my-dsh-slim' } },
-   { id: 'oh-my-dsh-slim', name: pathToFileURL(path.join(packageDir, 'lib/index.js')).href },
-   { id: 'preset-oh-my-dsh-slim', name: pathToFileURL(path.join(packageDir, 'preset/preset.js')).href },
+   { id: 'oh-my-opencode-slim-dsh-profiles', name: pathToFileURL(path.join(packageDir, 'lib/profile-registry.js')).href },
+   { id: 'agent-preset-registry', name: '@deepseek-ai/dsh-agent-preset-registry', config: { default: 'oh-my-opencode-slim-dsh' } },
+   { id: 'oh-my-opencode-slim-dsh', name: pathToFileURL(path.join(packageDir, 'lib/index.js')).href },
+   { id: 'preset-oh-my-opencode-slim-dsh', name: pathToFileURL(path.join(packageDir, 'preset/preset.js')).href },
   ] }];
   const fixtureBundle = path.join(temporary, 'node_modules', 'omds-smoke-bundle');
   fs.mkdirSync(fixtureBundle, { recursive: true });
@@ -64,9 +64,9 @@ const hostImport = name => import(pathToFileURL(requireHost.resolve(name)).href)
   if (!registry) throw new Error('Native preset registry unavailable');
   const roster = await registry.list();
   console.log('PRESET_ROSTER ' + JSON.stringify(roster));
-  const preset = await registry.resolve('oh-my-dsh-slim');
+  const preset = await registry.resolve('oh-my-opencode-slim-dsh');
   if (preset.broken) throw new Error(preset.broken);
-  const form = ctx.get('settings')?.describe().find(row => row.ns === 'oh-my-dsh-slim');
+  const form = ctx.get('settings')?.describe().find(row => row.ns === 'oh-my-opencode-slim-dsh');
   if (!form) throw new Error('Native role settings namespace unavailable');
   console.log('NATIVE_SETTINGS_SMOKE_PASS ' + form.ns);
   console.log('NATIVE_HOST_SMOKE_PASS ' + JSON.stringify(preset));
@@ -171,7 +171,7 @@ const hostImport = name => import(pathToFileURL(requireHost.resolve(name)).href)
     hook.apply(proxy, { profileId: id });
   };
   installHook(namedRootA.ctx, 'a'); installHook(namedRootB.ctx, 'b');
-  const fakeAgent = scoped => ({ ctx: scoped, session: { header: { origin: 'subagent', delegationDepth: 1 }, ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-dsh-slim-role:oracle.' } }] } });
+  const fakeAgent = scoped => ({ ctx: scoped, session: { header: { origin: 'subagent', delegationDepth: 1 }, ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-opencode-slim-dsh-role:oracle.' } }] } });
   const runHook = agent => handlers.reduceRight((next, handler) => () => handler({ agent }, next), async () => ({ temperature: 0.4, reasoningEffort: 'high' }))();
   const patched = await Promise.all([runHook(fakeAgent(childA.ctx)), runHook(fakeAgent(childB.ctx))]);
   assert.deepEqual(patched.map(row => row.temperature), [0.2, 0.8]);

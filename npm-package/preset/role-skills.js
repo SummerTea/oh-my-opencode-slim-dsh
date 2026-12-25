@@ -29,7 +29,7 @@ export function validateSkillGrants(owner, skills) {
   if (skills === undefined) return;
   if (!Array.isArray(skills) || skills.some((entry) => !isSkillGrant(entry))) {
     throw new Error(
-      'oh-my-dsh-slim: ' + owner + '.skills must be an array of skill names, "*", or "!name" exclusions',
+      'oh-my-opencode-slim-dsh: ' + owner + '.skills must be an array of skill names, "*", or "!name" exclusions',
     );
   }
 }
@@ -90,11 +90,11 @@ export function installSkillFilter(agent, grants, scopeModule) {
   if (!skills) return 'unavailable';
   if (typeof skills.registerProvider !== 'function' || typeof skills.snapshot !== 'function') {
     // A skills service we cannot shadow would leave the allowlist unenforced.
-    throw new Error('oh-my-dsh-slim: refusing to run: the skills service cannot install a role skill filter');
+    throw new Error('oh-my-opencode-slim-dsh: refusing to run: the skills service cannot install a role skill filter');
   }
   const childScope = scopeModule?.scopeOf?.(agent.ctx);
   if (childScope === undefined) {
-    throw new Error('oh-my-dsh-slim: refusing to install role skill filter on an unscoped agent context');
+    throw new Error('oh-my-opencode-slim-dsh: refusing to install role skill filter on an unscoped agent context');
   }
   const rawParent = scopeModule?.scopeParentOf?.(childScope);
   const parentScope = rawParent === childScope ? undefined : rawParent;

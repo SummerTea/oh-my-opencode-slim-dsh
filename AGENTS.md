@@ -1,6 +1,6 @@
 # AGENTS.md
 
-oh-my-dsh-slim is a **DeepSeek Harness (DSH) agent preset** delivered as a plugin bundle, not a
+oh-my-opencode-slim-dsh is a **DeepSeek Harness (DSH) agent preset** delivered as a plugin bundle, not a
 standalone app or CLI. It ships an orchestrator + five specialist roles (oracle / designer / fixer /
 explorer / fast-generic) plus preset-scoped bundled skills with per-role allowlists, as declarative
 native-preset rows. There is **no build step** — the shipped JS is the source.
@@ -38,9 +38,9 @@ node --expose-internals test/host-smoke.cjs               # also role-compositio
 
 ## How it mounts
 
-- `cordis.patch.yml` inserts rows: `preset-oh-my-dsh-slim` (`oh-my-dsh-slim/preset`),
-  `oh-my-dsh-slim-profiles` (`oh-my-dsh-slim/profile-registry`), and the companion
-  `oh-my-dsh-slim` (bare root). Only the bare root contributes the browser client module.
+- `cordis.patch.yml` inserts rows: `preset-oh-my-opencode-slim-dsh` (`oh-my-opencode-slim-dsh/preset`),
+  `oh-my-opencode-slim-dsh-profiles` (`oh-my-opencode-slim-dsh/profile-registry`), and the companion
+  `oh-my-opencode-slim-dsh` (bare root). Only the bare root contributes the browser client module.
 - `npm-package/preset/preset.js` **is** the preset (`config.plugins`); `npm-package/lib/index.js` is the
   companion (`omds-seeder`) that reports registration and declares the native settings form.
 - No `$DSH_HOME/.agent-presets/` directory is created or read — do not reintroduce directory-preset logic.
@@ -49,13 +49,23 @@ node --expose-internals test/host-smoke.cjs               # also role-compositio
 
 ## Host-version gate
 
-`engines.dsh` is `>=0.2.0-rc.2 <0.4.0-0`; the runtime gate lives in `npm-package/lib/host-version.js`.
-Admission covers `[0.2.0-rc.2, 0.4.0-0)` including prereleases (matching DSH's `includePrerelease: true`).
+The runtime gate lives in `npm-package/lib/host-version.js` and admits `[0.2.0-rc.2, 0.4.0-0)`
+including prereleases (matching DSH's `includePrerelease: true`). The manifests declare `HOST_RANGE`
+instead, which spells out one branch per supported release line
+(`>=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`):
+plain semver silently drops a prerelease whose `[major, minor, patch]` tuple carries no prerelease
+comparator, so the single-span form made `0.2.1-rc.*`, `0.2.2-rc.*` and `0.3.0-*` hosts fail peer
+resolution. `t0` and `test/host-version.test.mjs` keep the two forms pinned together.
+
 Hosts older than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open,
 relying on runtime capability checks. Record tested builds in `VERIFIED_HOST_VERSIONS`.
 
 ## Hard-won constraints (don't regress)
 
+- **Package identity**: the package, rows and preset id are `oh-my-opencode-slim-dsh` (renamed from
+  `oh-my-dsh-slim` in 0.11.0). The `/omds` RPC path, `omds-*` row internals and `OH_MY_DSH_SLIM_*` env
+  vars intentionally keep the old shorthand. A plugin's settings namespace equals its companion row id,
+  so `SETTINGS_NS` (twice), the client `NS`, `PRESET_ID` and the row ids must always be renamed together.
 - **Roles inherit the session model** by default; no role ships a pinned provider/model. `provider` and
   `model` are a pair — half a route inherits instead.
 - **No role ships a `maxTokens` default.** Output cap belongs to the model: followed role uses the

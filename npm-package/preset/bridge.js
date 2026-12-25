@@ -72,10 +72,10 @@ export async function hostImport(ctx, specifier) {
   // unlike argv, and does not resolve against this external preset's location.
   const base = hostResolutionBase(ctx);
   if (base === undefined || base === null) {
-    throw new Error('oh-my-dsh-slim: the host loader exposes no module base URL; host module "' + specifier + '" cannot be resolved');
+    throw new Error('oh-my-opencode-slim-dsh: the host loader exposes no module base URL; host module "' + specifier + '" cannot be resolved');
   }
   if (loader?.internal?.import === undefined) {
-    throw new Error('oh-my-dsh-slim: the `loader` service is unavailable, so host module "' + specifier + '" cannot be resolved; add "loader" to this plugin\'s inject list');
+    throw new Error('oh-my-opencode-slim-dsh: the `loader` service is unavailable, so host module "' + specifier + '" cannot be resolved; add "loader" to this plugin\'s inject list');
   }
   return await loader.internal.import(specifier, base, {});
 }
@@ -90,7 +90,7 @@ export async function hostExport(ctx, specifier, key) {
   const module = await hostImport(ctx, specifier);
   const value = module?.[key];
   if (value === undefined) {
-    throw new Error('oh-my-dsh-slim: host module "' + specifier + '" does not export "' + key + '" on this DSH version');
+    throw new Error('oh-my-opencode-slim-dsh: host module "' + specifier + '" does not export "' + key + '" on this DSH version');
   }
   return value;
 }

@@ -1,6 +1,6 @@
-# oh-my-dsh-slim
+# oh-my-opencode-slim-dsh
 
-**oh-my-dsh-slim · 0.10.0 · DSH 0.2 / 0.3 compatibility line**
+**oh-my-opencode-slim-dsh · 0.11.0 · DSH 0.2 / 0.3 compatibility line**
 
 A port of [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim)'s specialist
 subagent delegation for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH):
@@ -11,10 +11,12 @@ directory to copy.
 > **Host range: `>=0.2.0-rc.2 <0.4.0-0`; tested hosts: DSH 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.1, 0.2.2-rc.4 (full zero-model matrix), and 0.3.0-rc.2 (unit suite + all 6 zero-model installed-host smokes); 0.3.0-rc.4 was exercised live on the macOS desktop app (mount, five role tools, four delegations across two roles, settings card). DSH 0.2.2-rc.3 was additionally exercised on the official desktop with three live delegations.** Admission covers
 > `[0.2.0-rc.2, 0.4.0-0)` including prereleases (matching DSH's `includePrerelease: true`). Hosts older
 > than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open, relying on
-> runtime capability checks. Upgrade policy: retain compatibility within the 0.2 / 0.3 lines while the
+> runtime capability checks. The manifests declare the same set as one branch per release line, so a
+> prerelease host satisfies the `@deepseek-ai/*` peers instead of failing peer resolution.
+> Upgrade policy: retain compatibility within the 0.2 / 0.3 lines while the
 > required APIs remain available; verify new host releases before claiming support.
 > The 0.4 line requires a separate review.
-> **DSH ≤0.1.5: stay on `oh-my-dsh-slim@0.5.3`.** Hosts between that line and rc.2 must upgrade DSH.
+> **DSH ≤0.1.5: stay on `oh-my-dsh-slim@0.5.3`** (the pre-rename package name). Hosts between that line and rc.2 must upgrade DSH.
 > 0.6.1 passed 101 automated tests, six base-composition installed-host smoke sentinels, and the five
 > web-composition transport sentinels; the web smoke was independently reproduced on a plain npm/CLI
 > host. The user accepted a desktop todo-page delegation retest as successful; full tool-trace,
@@ -23,6 +25,14 @@ directory to copy.
 
 Persona text is adapted from oh-my-opencode-slim (MIT © 2025 alvinunreal), with attribution
 retained. See [LICENSE](./LICENSE). 中文版见 [README.zh.md](./README.zh.md).
+
+> **0.11.0 (2026-12-25): renamed to `oh-my-opencode-slim-dsh`.** The package name, the three bundle rows,
+> the bundled preset id, the settings namespace and the user config file all moved off `oh-my-dsh-slim`, so
+> this build is distinguishable from the upstream `ninipa/oh-my-dsh-slim` on the DSH plugin market. The
+> `/omds` RPC path, the `omds-*` row internals and the `OH_MY_DSH_SLIM_*` environment variables are unchanged
+> on purpose. Migration: install the new spec and restart DSH. Settings saved under the old row id, named
+> profiles and session preset references do not carry across the rename, and 0.10.0 and earlier remain
+> published as `oh-my-dsh-slim`.
 
 > **0.10.0 (2026-12-21): native delegation — the host-row workarounds are gone.** Drops the
 > `subagent-result`, `early-close-context` and `sandbox-strip` rows with their 761 lines of host proxying:
@@ -175,7 +185,7 @@ claim completion from an interim report.
 - Nine upstream `oh-my-opencode-slim` skills ship under `npm-package/skills/` (`ai-estimates`,
   `clonedeps`, `codemap`, `deanchor`, `deepwork`, `simplify`, `step-back`, `verification-planning`,
   `worktrees`) via `omds-bundled-skills`, paired with DSH's `skill-filesystem` and `tool-skill` rows.
-- **Preset-scoped**: bundled skills mount inside `preset-oh-my-dsh-slim` (`极简角色委派`) and custom
+- **Preset-scoped**: bundled skills mount inside `preset-oh-my-opencode-slim-dsh` (`极简角色委派`) and custom
   profiles (`profile-*`) alike, so switching to `standard` or another preset unmounts them
   automatically.
 - **Per-role skill allowlists (`skills`)**:
@@ -195,24 +205,25 @@ claim completion from an interim report.
 The desktop App exclusively manages its `desktop` profile. Install/update/remove through its plugin manager, **not** `dsh plugin --profile desktop`. Enter this pinned package spec:
 
 ```text
-oh-my-dsh-slim@0.10.0
+oh-my-opencode-slim-dsh@0.11.0
 ```
 
 Install by exact version from the release notes rather than a moving tag, and never substitute a
 moving development branch. 0.6.1 is the DSH 0.2 line; DSH ≤0.1.5 users stay on 0.5.3. Official
-source and release tags: [SummerTea/oh-my-dsh-slim](https://github.com/SummerTea/oh-my-dsh-slim/releases).
+source and release tags: [SummerTea/oh-my-opencode-slim-dsh](https://github.com/SummerTea/oh-my-opencode-slim-dsh/releases).
+Releases up to 0.10.0 were published under the old package name `oh-my-dsh-slim`.
 
 The CLI commands below apply only to non-desktop-managed profiles:
 
 ```bash
-dsh plugin --profile <profile> add oh-my-dsh-slim@0.10.0
+dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.11.0
 ```
 
 For a local checkout instead, install the repository root — its export map serves the same modules
 as the published package:
 
 ```bash
-dsh plugin --profile <profile> add /path/to/oh-my-dsh-slim
+dsh plugin --profile <profile> add /path/to/oh-my-opencode-slim-dsh
 ```
 
 `dsh plugin` installs into `$DSH_HOME/profiles/<profile>/` and reconciles the package into the
@@ -227,7 +238,7 @@ not a claim that the running installation was changed during this work.
 - **Update:** choose a published version from the official release notes and install that exact
   version. In rc.2, the desktop manager may require uninstall/reinstall; back up settings first,
   retain configuration when removing the package, and restart DSH.
-- **Uninstall:** `dsh plugin --profile <profile> remove oh-my-dsh-slim`, then restart DSH.
+- **Uninstall:** `dsh plugin --profile <profile> remove oh-my-opencode-slim-dsh`, then restart DSH.
   No preset directory is seeded; user settings and the preserved legacy JSON are not promised
   to be deleted by package removal.
 - **DSH ≤0.1.5:** use `oh-my-dsh-slim@0.5.3` and its historical installation instructions.
@@ -242,10 +253,10 @@ not a claim that the running installation was changed during this work.
 
 ## Native preset and settings
 
-The bundle patch declares `preset-oh-my-dsh-slim`, an `@deepseek-ai/dsh-agent-preset` row,
+The bundle patch declares `preset-oh-my-opencode-slim-dsh`, an `@deepseek-ai/dsh-agent-preset` row,
 and the profile-plane companion `omds-seeder`. The preset's `config.plugins` is its plugin list.
-Rows name exported package subpaths (`oh-my-dsh-slim/preset`, `oh-my-dsh-slim/profile-registry`,
-`oh-my-dsh-slim`), so the host resolves them through the package's export map; only the package
+Rows name exported package subpaths (`oh-my-opencode-slim-dsh/preset`, `oh-my-opencode-slim-dsh/profile-registry`,
+`oh-my-opencode-slim-dsh`), so the host resolves them through the package's export map; only the package
 root entry contributes the browser client module. No `$DSH_HOME/.agent-presets/` directory is
 created.
 
@@ -279,8 +290,8 @@ Zero configuration uses bundled defaults. Override sources, highest priority fir
 
 1. `OH_MY_DSH_SLIM_CONFIG` explicit file (tests/CI).
 2. The current named preset's persisted document (including an empty snapshot), or a legacy `profile.json` snapshot beside the mounted copy.
-3. Native DSH plugin settings: `oh-my-dsh-slim`.
-4. Legacy `$DSH_HOME/oh-my-dsh-slim.json` fallback when no native settings document is available.
+3. Native DSH plugin settings: `oh-my-opencode-slim-dsh`.
+4. Legacy `$DSH_HOME/oh-my-opencode-slim-dsh.json` fallback when no native settings document is available.
 5. Bundled defaults and runtime floors.
 
 The legacy JSON importer **only seeds an empty native user layer**. Existing native user
@@ -395,12 +406,12 @@ Additional limits:
 - [ninipa/oh-my-dsh-slim](https://github.com/ninipa/oh-my-dsh-slim): the DSH port this repository
   started from. It is provenance only: this repository is maintained independently and does not
   track that project.
-- [E2E-AK-OI/oh-my-dsh-slim](https://github.com/E2E-AK-OI/oh-my-dsh-slim): native-foundation
+- [E2E-AK-OI/oh-my-opencode-slim-dsh](https://github.com/E2E-AK-OI/oh-my-opencode-slim-dsh): native-foundation
   changes incorporated by cherry-pick, with original attribution preserved. This credit is
   provenance, not a claim of E2E validation by this compatibility update.
-- [Lyrissonare/oh-my-dsh-slim](https://github.com/Lyrissonare/oh-my-dsh-slim): host discovery
+- [Lyrissonare/oh-my-opencode-slim-dsh](https://github.com/Lyrissonare/oh-my-opencode-slim-dsh): host discovery
   workaround studied; no runtime or package dependency introduced.
-- [Henry-916/oh-my-dsh-slim](https://github.com/Henry-916/oh-my-dsh-slim): contributor of the
+- [Henry-916/oh-my-opencode-slim-dsh](https://github.com/Henry-916/oh-my-opencode-slim-dsh): contributor of the
   0.6.x native-compatibility update (merged as PR #3).
 - [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): host platform.
 

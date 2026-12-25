@@ -77,7 +77,7 @@ function warnEffortFallback(ctx, facts, target, effort, declared, fallback) {
   if (effortWarnings.has(key)) return;
   effortWarnings.add(key);
   ctx.logger?.warn?.(
-    'oh-my-dsh-slim: role "' + facts.roleId + '" effort "' + effort + '" is not offered by "' +
+    'oh-my-opencode-slim-dsh: role "' + facts.roleId + '" effort "' + effort + '" is not offered by "' +
     target.provider + '/' + target.model + '"; ' +
     (fallback === undefined
       ? 'using the model default.'
@@ -170,7 +170,7 @@ async function resolveRoute(ctx, target, facts, silent = false) {
     if (!silent && !routeWarnings.has(key)) {
       routeWarnings.add(key);
       ctx.logger?.warn?.(
-        'oh-my-dsh-slim: role "' + facts.roleId + '": metadata is unavailable; keeping the current route (' +
+        'oh-my-opencode-slim-dsh: role "' + facts.roleId + '": metadata is unavailable; keeping the current route (' +
         target.provider + '/' + target.model + ').' +
         (text(error?.message) ? ' (' + error.message + ')' : ''),
       );

@@ -1,5 +1,5 @@
 // preset/bundled-skills.js — register the 9 ported oh-my-opencode-slim skills
-// inside the `oh-my-dsh-slim` preset scope so they activate only when this
+// inside the `oh-my-opencode-slim-dsh` preset scope so they activate only when this
 // preset is selected.
 //
 // Modeled on `@deepseek-ai/dsh-skill-office`: zero external dependencies,

@@ -190,7 +190,7 @@ test('OH_MY_DSH_SLIM_CONFIG takes precedence over native settings and legacy hom
           ? {
               describe: () => [
                 {
-                  ns: 'oh-my-dsh-slim',
+                  ns: 'oh-my-opencode-slim-dsh',
                   user: { roles: { oracle: { skills: ['deepwork'] } } },
                   value: { roles: { oracle: { skills: ['deepwork'] } } },
                 },

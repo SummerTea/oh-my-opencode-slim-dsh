@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { plugins } from '../npm-package/preset/preset.js';
 import { stockConfig } from '../npm-package/preset/roles.js';
 import { BUNDLED_SKILL_NAMES } from '../npm-package/preset/bundled-skills.js';
-import { VERIFIED_HOST_VERSIONS, hostVerdict } from '../npm-package/lib/host-version.js';
+import { HOST_RANGE, VERIFIED_HOST_VERSIONS, hostVerdict } from '../npm-package/lib/host-version.js';
 import { auditHostRows, referenceHostDir } from './audit-host-rows.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,7 +26,7 @@ const json = (file) => JSON.parse(read(file));
 // ---------------------------------------------------------------- manifests
 const rootManifest = json('package.json');
 const pkgManifest = json('npm-package/package.json');
-check(rootManifest.name === 'oh-my-dsh-slim' && pkgManifest.name === 'oh-my-dsh-slim', 'both manifests name oh-my-dsh-slim');
+check(rootManifest.name === 'oh-my-opencode-slim-dsh' && pkgManifest.name === 'oh-my-opencode-slim-dsh', 'both manifests name oh-my-opencode-slim-dsh');
 check(rootManifest.version === pkgManifest.version, `root and npm-package versions agree (${rootManifest.version})`);
 check(/^\d+\.\d+\.\d+$/.test(rootManifest.version), `release version carries no prerelease suffix (${rootManifest.version})`);
 const clientVersion = read('npm-package/client/client.js').match(/const VERSION = '([^']+)';/);
@@ -50,7 +50,7 @@ check(pkgManifest.dsh?.client?.platform === 'web', 'npm-package declares its web
 // ------------------------------------------------------------ bundle patches
 // Rows must name exported subpaths: a path-based row is a second client-module
 // source for the same package on a full web host.
-const ROWS = ['preset-oh-my-dsh-slim:oh-my-dsh-slim/preset', 'oh-my-dsh-slim-profiles:oh-my-dsh-slim/profile-registry', 'oh-my-dsh-slim:oh-my-dsh-slim'];
+const ROWS = ['preset-oh-my-opencode-slim-dsh:oh-my-opencode-slim-dsh/preset', 'oh-my-opencode-slim-dsh-profiles:oh-my-opencode-slim-dsh/profile-registry', 'oh-my-opencode-slim-dsh:oh-my-opencode-slim-dsh'];
 for (const [file, label] of [['cordis.patch.yml', 'root patch'], ['npm-package/cordis.patch.yml', 'package patch']]) {
   const text = read(file);
   for (const row of ROWS) {
@@ -66,9 +66,9 @@ const min = /MIN_HOST_VERSION = '([^']+)'/.exec(hostVersion)?.[1];
 const max = /MAX_HOST_VERSION_EXCLUSIVE = '([^']+)'/.exec(hostVersion)?.[1];
 check(Boolean(min && max), `host-version.js declares the admitted range (${min} .. ${max})`);
 const engines = pkgManifest.engines?.dsh ?? '';
-check(engines === `>=${min} <${max}`, `engines.dsh matches host-version.js (${engines})`);
+check(engines === HOST_RANGE, `engines.dsh matches host-version.js (${engines})`);
 for (const [name, range] of Object.entries(pkgManifest.peerDependencies ?? {})) {
-  check(range === `>=${min} <${max}`, `peer ${name} pinned to the same range`);
+  check(range === HOST_RANGE, `peer ${name} pinned to the same range`);
 }
 check(rootManifest.engines?.dsh === engines, 'root engines.dsh matches the package');
 
@@ -95,8 +95,8 @@ check(typeof pkgManifest.scripts?.prepare === 'string' && /README\.md/.test(pkgM
 
 // ------------------------------------------------------------------- docs
 const version = rootManifest.version;
-check(read('README.md').includes(`oh-my-dsh-slim · ${version}`), `README.md states version ${version}`);
-check(read('README.zh.md').includes(`oh-my-dsh-slim · ${version}`), `README.zh.md states version ${version}`);
+check(read('README.md').includes(`oh-my-opencode-slim-dsh · ${version}`), `README.md states version ${version}`);
+check(read('README.zh.md').includes(`oh-my-opencode-slim-dsh · ${version}`), `README.zh.md states version ${version}`);
 check(new RegExp(`^## \\[${version.replace(/\./g, '\\.')}\\]`, 'm').test(read('CHANGELOG.md')), `CHANGELOG.md has a ${version} section`);
 const stale = ['README.md', 'README.zh.md', 'npm-package/cordis.patch.yml', 'cordis.patch.yml']
   .filter((file) => /native\.\d/.test(read(file)));

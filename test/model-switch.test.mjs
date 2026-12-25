@@ -39,7 +39,7 @@ function child(roleId, parentId) {
         delegationDepth: 1,
         ...(parentId === undefined ? {} : { parentSession: parentId }),
       },
-      ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-dsh-slim-role:' + roleId + '.' } }],
+      ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-opencode-slim-dsh-role:' + roleId + '.' } }],
     },
   };
 }

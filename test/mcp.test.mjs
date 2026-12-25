@@ -50,7 +50,7 @@ function fixture(t, { delay, fail, hostVersion } = {}) {
   const modern = waitsBeforeStep(ctx);
   function agent(role = 'explorer', mode = 'continuable', parent = composition) {
     const listeners = new Map(), visible = new Set();
-    const a = { id: 'agent-' + agents.length, options: {}, session: { events: role ? [{ type: 'subagent/descriptor', data: { mode, persona: 'oh-my-dsh-slim-role:' + role + '.' } }] : [] } };
+    const a = { id: 'agent-' + agents.length, options: {}, session: { events: role ? [{ type: 'subagent/descriptor', data: { mode, persona: 'oh-my-opencode-slim-dsh-role:' + role + '.' } }] : [] } };
     a.ctx = {
       key: { parent }, tools: { schemas: (scope) => { assert.equal(scope, a); return [...visible].map((name) => ({ name })); } },
       on(event, fn) { listeners.set(event, fn); return () => listeners.delete(event); },

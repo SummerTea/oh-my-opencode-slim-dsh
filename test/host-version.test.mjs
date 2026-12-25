@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import {
-  MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE, VERIFIED_HOST_VERSIONS,
+  HOST_RANGE, MIN_HOST_VERSION, MAX_HOST_VERSION_EXCLUSIVE, VERIFIED_HOST_VERSIONS,
   compareSemver, hostVerdict, assertHostCompatible, detectHostDshVersion,
   assertNativePresetRegistry,
 } from '../npm-package/lib/host-version.js';
@@ -22,11 +22,24 @@ test('both manifests declare the bounded upgrade policy for engines and all nine
   assert.deepEqual(VERIFIED_HOST_VERSIONS, ['0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']);
   for (const file of ['../package.json', '../npm-package/package.json']) {
     const manifest = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
-    assert.equal(manifest.engines.dsh, range);
+    assert.equal(manifest.engines.dsh, HOST_RANGE);
     if (manifest.peerDependencies) {
       assert.equal(Object.keys(manifest.peerDependencies).length, 9);
-      for (const peerRange of Object.values(manifest.peerDependencies)) assert.equal(peerRange, range);
+      for (const peerRange of Object.values(manifest.peerDependencies)) assert.equal(peerRange, HOST_RANGE);
     }
+  }
+});
+
+test('the npm-facing range admits every supported build without includePrerelease', () => {
+  // pnpm resolves these peers with plain semver, where a prerelease needs a
+  // comparator carrying a prerelease tag on its own [major, minor, patch]
+  // tuple. Every line we ship support for must therefore have its own branch:
+  // otherwise 0.2.1-rc.*, 0.2.2-rc.* and 0.3.0-* hosts hit ERESOLVE.
+  for (const version of [...VERIFIED_HOST_VERSIONS, '0.2.0', '0.2.1', '0.2.2', '0.2.99', '0.3.0', '0.3.99', '0.2.1-alpha.5']) {
+    assert.equal(semver.satisfies(version, HOST_RANGE), true, version);
+  }
+  for (const version of [...older, ...unverified]) {
+    assert.equal(semver.satisfies(version, HOST_RANGE), false, version);
   }
 });
 
@@ -39,7 +52,7 @@ test('effective gate rejects older hosts, admits [0.2.0-rc.2, 0.4.0-0), and warn
   }
   for (const version of older) {
     assert.equal(hostVerdict(version).status, 'older', version);
-    assert.throws(() => assertHostCompatible({ version }), /oh-my-dsh-slim/, version);
+    assert.throws(() => assertHostCompatible({ version }), /oh-my-opencode-slim-dsh/, version);
   }
   for (const version of unverified) {
     assert.equal(hostVerdict(version).status, 'unverified', version);

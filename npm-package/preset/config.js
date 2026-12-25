@@ -3,7 +3,7 @@
 // Channels, in descending priority:
 //   1. $OH_MY_DSH_SLIM_CONFIG                      (explicit file, tests/CI)
 //   2. profile.json beside the mounted preset copy  (per-profile snapshot)
-//   3. $DSH_HOME/oh-my-dsh-slim.json                (the documented user file)
+//   3. $DSH_HOME/oh-my-opencode-slim-dsh.json                (the documented user file)
 //   4. defaults.json bundled with the preset
 //
 // DSH 0.2.0 removed the 0.1.x host settings namespace API (dsh-settings now
@@ -21,12 +21,12 @@ import { validateSkillGrants } from './role-skills.js';
 export { ROLE_IDS };
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
-const USER_CONFIG_NAME = 'oh-my-dsh-slim.json';
+const USER_CONFIG_NAME = 'oh-my-opencode-slim-dsh.json';
 const PROFILE_SNAPSHOT_NAME = 'profile.json';
 const PROFILE_DIR_TEST_ENV = 'OH_MY_DSH_SLIM_PROFILE_DIR';
 
 /** The documentation namespace name, kept for 0.1.x compatibility. */
-export const SETTINGS_NS = 'oh-my-dsh-slim';
+export const SETTINGS_NS = 'oh-my-opencode-slim-dsh';
 
 /**
  * The preset's FACTORY effort vocabulary: what defaults.json ships and what the
@@ -76,7 +76,7 @@ function warnHalfRoute(roleId, hasProvider) {
   if (halfRouteWarnings.has(roleId)) return;
   halfRouteWarnings.add(roleId);
   process.stderr.write(
-    'oh-my-dsh-slim: role "' + roleId + '" configures only ' + (hasProvider ? 'provider' : 'model') +
+    'oh-my-opencode-slim-dsh: role "' + roleId + '" configures only ' + (hasProvider ? 'provider' : 'model') +
     '; a model route needs both halves — inheriting the session model instead' + String.fromCharCode(10),
   );
 }
@@ -103,7 +103,7 @@ function readJson(path) {
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch (error) {
-    throw new Error('oh-my-dsh-slim: invalid JSON configuration at ' + path + ': ' + error.message);
+    throw new Error('oh-my-opencode-slim-dsh: invalid JSON configuration at ' + path + ': ' + error.message);
   }
 }
 
@@ -144,7 +144,7 @@ function userConfigPath() {
 function selectUserRoles(defaults, user) {
   const presetName = user.preset ?? defaults.preset;
   if (user.preset !== undefined && defaults.presets?.[presetName] === undefined && user.presets?.[presetName] === undefined) {
-    throw new Error('oh-my-dsh-slim: unknown preset "' + presetName + '"');
+    throw new Error('oh-my-opencode-slim-dsh: unknown preset "' + presetName + '"');
   }
   // Upstream compact entries replace legacy entries as a whole; only the
   // selected user entry then merges with the bundled role defaults.
@@ -189,52 +189,52 @@ function mergeRole(roleId, base, override, advanced) {
 }
 
 function validateServer(name, server) {
-  if (!/^[A-Za-z0-9_-]{1,32}$/.test(name)) throw new Error('oh-my-dsh-slim: invalid MCP server name "' + name + '"');
+  if (!/^[A-Za-z0-9_-]{1,32}$/.test(name)) throw new Error('oh-my-opencode-slim-dsh: invalid MCP server name "' + name + '"');
   if (!server || typeof server !== 'object' || !['stdio', 'streamable-http'].includes(server.transport)) {
-    throw new Error('oh-my-dsh-slim: MCP server "' + name + '" must declare transport stdio or streamable-http');
+    throw new Error('oh-my-opencode-slim-dsh: MCP server "' + name + '" must declare transport stdio or streamable-http');
   }
   if (server.transport === 'streamable-http' && typeof server.url !== 'string') {
-    throw new Error('oh-my-dsh-slim: MCP server "' + name + '" requires a string url');
+    throw new Error('oh-my-opencode-slim-dsh: MCP server "' + name + '" requires a string url');
   }
   if (server.transport === 'stdio' && (typeof server.command !== 'string' || !Array.isArray(server.args ?? []))) {
-    throw new Error('oh-my-dsh-slim: stdio MCP server "' + name + '" requires command and args');
+    throw new Error('oh-my-opencode-slim-dsh: stdio MCP server "' + name + '" requires command and args');
   }
 }
 
 function validateRole(roleId, role, servers) {
-  if (!role || typeof role !== 'object') throw new Error('oh-my-dsh-slim: role "' + roleId + '" must be an object');
-  if (role.enabled !== undefined && typeof role.enabled !== 'boolean') throw new Error('oh-my-dsh-slim: ' + roleId + '.enabled must be a boolean');
-  if (role.provider !== undefined && typeof role.provider !== 'string') throw new Error('oh-my-dsh-slim: ' + roleId + '.provider must be a string');
-  if (role.model !== undefined && typeof role.model !== 'string') throw new Error('oh-my-dsh-slim: ' + roleId + '.model must be a string');
-  if (role.effort !== undefined && !isEffortToken(role.effort)) throw new Error('oh-my-dsh-slim: ' + roleId + '.effort must be a short token of letters, digits, "-" or "_"');
+  if (!role || typeof role !== 'object') throw new Error('oh-my-opencode-slim-dsh: role "' + roleId + '" must be an object');
+  if (role.enabled !== undefined && typeof role.enabled !== 'boolean') throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.enabled must be a boolean');
+  if (role.provider !== undefined && typeof role.provider !== 'string') throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.provider must be a string');
+  if (role.model !== undefined && typeof role.model !== 'string') throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.model must be a string');
+  if (role.effort !== undefined && !isEffortToken(role.effort)) throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.effort must be a short token of letters, digits, "-" or "_"');
   if (role.temperature !== undefined && (typeof role.temperature !== 'number' || role.temperature < 0 || role.temperature > 2)) {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.temperature must be between 0 and 2');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.temperature must be between 0 and 2');
   }
   if (role.maxTokens !== undefined && (!Number.isSafeInteger(role.maxTokens) || role.maxTokens < 1)) {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.maxTokens must be a positive integer');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.maxTokens must be a positive integer');
   }
   if (role.tools !== undefined && (!Array.isArray(role.tools) || role.tools.some((name) => !TOOL_NAMES.has(name)))) {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.tools contains an unknown global tool');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.tools contains an unknown global tool');
   }
   if (role.deny !== undefined && (!Array.isArray(role.deny) || role.deny.some((name) => !TOOL_NAMES.has(name)))) {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.deny contains an unknown global tool');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.deny contains an unknown global tool');
   }
   if (role.mcps !== undefined && (!Array.isArray(role.mcps) || role.mcps.some((name) => typeof name !== 'string' || !servers[name]))) {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.mcps references an unknown MCP server');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.mcps references an unknown MCP server');
   }
   validateSkillGrants(roleId, role.skills);
   if (role.personaAppend !== undefined && typeof role.personaAppend !== 'string') {
-    throw new Error('oh-my-dsh-slim: ' + roleId + '.personaAppend must be a string');
+    throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.personaAppend must be a string');
   }
   if (typeof role.personaAppend === 'string') {
     if (role.personaAppend.length > 8000) {
-      throw new Error('oh-my-dsh-slim: ' + roleId + '.personaAppend must be at most 8000 characters');
+      throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.personaAppend must be at most 8000 characters');
     }
     // The role persona section renders with interpolate:false, so a variable
     // would reach the child literally; reject it instead of surprising the
     // author (and it can never abort a strict-interpolation host turn).
     if (role.personaAppend.includes('{{')) {
-      throw new Error('oh-my-dsh-slim: ' + roleId + '.personaAppend must not contain {{...}}: role persona text is rendered literally');
+      throw new Error('oh-my-opencode-slim-dsh: ' + roleId + '.personaAppend must not contain {{...}}: role persona text is rendered literally');
     }
   }
 }
@@ -248,7 +248,7 @@ export function loadConfig(ctx) {
   const envPath = process.env.OH_MY_DSH_SLIM_CONFIG;
   const namedId = ctx && profileContexts.get(ctx);
   const named = envPath === undefined && namedId !== undefined ? ctx.get('omdsProfiles')?.read(namedId) : undefined;
-  if (envPath === undefined && namedId !== undefined && named === undefined) throw new Error('oh-my-dsh-slim: named profile unavailable: ' + namedId);
+  if (envPath === undefined && namedId !== undefined && named === undefined) throw new Error('oh-my-opencode-slim-dsh: named profile unavailable: ' + namedId);
   const snapshot = envPath === undefined ? (named ?? readProfileSnapshot()) : undefined;
   const nativeSettings = envPath === undefined && snapshot === undefined ? readHostConfig(ctx) : undefined;
   let user;
@@ -313,7 +313,7 @@ export function validateConfigDocument(doc) {
   }
   if (userRoles.orchestrator !== undefined) {
     if (!userRoles.orchestrator || typeof userRoles.orchestrator !== 'object' || Array.isArray(userRoles.orchestrator)) {
-      throw new Error('oh-my-dsh-slim: orchestrator must be an object');
+      throw new Error('oh-my-opencode-slim-dsh: orchestrator must be an object');
     }
     validateSkillGrants('orchestrator', userRoles.orchestrator.skills);
   }

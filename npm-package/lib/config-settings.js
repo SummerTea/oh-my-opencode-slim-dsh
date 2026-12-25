@@ -9,7 +9,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { ROLE_IDS } from '../preset/role-ids.js';
 const factoryDefaults = JSON.parse(readFileSync(new URL('../preset/defaults.json', import.meta.url), 'utf8'));
 
-export const SETTINGS_NS = 'oh-my-dsh-slim';
+export const SETTINGS_NS = 'oh-my-opencode-slim-dsh';
 const readers = new Map();
 
 /** Turn a host entry path into the base URL createRequire resolves from.
@@ -70,7 +70,7 @@ export function buildConfigSchema(z) {
     })).default(defaults.mcpServers).volatile().description('MCP connection definitions; role mcps lists choose which connections a role uses.'),
     advanced: z.object({ roles: z.dict(role()) }).volatile(),
     presetId: z.string(), verbose: z.boolean(),
-  }).description('oh-my-dsh-slim bundled native preset configuration. Edits persist in the active DSH profile. Select the default preset in native Agent preset settings; named profiles persist in the companion profiles configuration row.');
+  }).description('oh-my-opencode-slim-dsh bundled native preset configuration. Edits persist in the active DSH profile. Select the default preset in native Agent preset settings; named profiles persist in the companion profiles configuration row.');
 }
 
 function descriptor(settings) {
@@ -101,10 +101,10 @@ export async function importLegacyConfig(settings, { path, validate, log = {} })
     const document = JSON.parse(readFileSync(path, 'utf8'));
     validate(document);
     await settings.update(SETTINGS_NS, document, entry.revision);
-    log.info?.('oh-my-dsh-slim: imported legacy JSON into the active profile; original file preserved');
+    log.info?.('oh-my-opencode-slim-dsh: imported legacy JSON into the active profile; original file preserved');
     return true;
   } catch (error) {
-    log.warn?.(`oh-my-dsh-slim: legacy JSON import skipped; original file preserved (${error?.message ?? error})`);
+    log.warn?.(`oh-my-opencode-slim-dsh: legacy JSON import skipped; original file preserved (${error?.message ?? error})`);
     return false;
   }
 }
@@ -125,9 +125,9 @@ export function wireConfigSettings(ctx, { validate, log = ctx.logger, path } = {
     Promise.resolve(ready).then(() => {
       if (disposed) return;
       return importLegacyConfig(child.settings, {
-        path: path ?? join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'oh-my-dsh-slim.json'),
+        path: path ?? join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'oh-my-opencode-slim-dsh.json'),
         validate, log,
       });
-    }).catch(error => log?.warn?.(`oh-my-dsh-slim: settings import unavailable (${error?.message ?? error})`));
+    }).catch(error => log?.warn?.(`oh-my-opencode-slim-dsh: settings import unavailable (${error?.message ?? error})`));
   });
 }

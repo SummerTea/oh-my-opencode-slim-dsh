@@ -92,11 +92,11 @@ async function rpc(method, payload = {}) {
       fs.writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name, version: '1.0.0', dsh: { bundle: { patch: ['cordis.patch.yml'] } } }));
       fs.writeFileSync(path.join(dir, 'cordis.patch.yml'), yaml.dump(patch, { schema }));
     };
-    const BUNDLES = ['omds-base-smoke-bundle', 'omds-web-smoke-bundle', 'oh-my-dsh-slim'];
+    const BUNDLES = ['omds-base-smoke-bundle', 'omds-web-smoke-bundle', 'oh-my-opencode-slim-dsh'];
     const configPath = path.join(temporary, 'smoke.yml'); fs.writeFileSync(configPath, yaml.dump([], { schema }));
     writeBundle('omds-base-smoke-bundle', [{ insert: baseRows }]);
     writeBundle('omds-web-smoke-bundle', webPatches);
-    fs.cpSync(packageDir, path.join(temporary, 'node_modules', 'oh-my-dsh-slim'), { recursive: true, dereference: true });
+    fs.cpSync(packageDir, path.join(temporary, 'node_modules', 'oh-my-opencode-slim-dsh'), { recursive: true, dereference: true });
     fs.writeFileSync(path.join(temporary, 'package.json'), JSON.stringify({ name: 'omds-web-smoke', private: true, dsh: { profile: { bundles: BUNDLES } } }));
     const profileContext = { home: process.env.DSH_HOME, dir: temporary, patchPath: path.join(temporary, 'cordis.patch.yml'), installAnchor: anchor, name: 'omds-web-smoke', startedBundles: [], bundles: BUNDLES, overlays: [], overlayPaths: [] };
     const start = async patches => {
@@ -164,7 +164,7 @@ async function rpc(method, payload = {}) {
     assert.equal(exchange.status, 303); assert.ok(exchange.headers['set-cookie']?.length);
     cookie = exchange.headers['set-cookie'][0].split(';')[0];
     console.log('WEB_AUTH_FENCE_PASS');
-    const listed = await rpc('profile-list'); assert.equal(listed.ok, true); assert.ok(listed.value.profiles.some(p => p.id === 'oh-my-dsh-slim'));
+    const listed = await rpc('profile-list'); assert.equal(listed.ok, true); assert.ok(listed.value.profiles.some(p => p.id === 'oh-my-opencode-slim-dsh'));
     // A fresh host's default is a NATIVE agent preset (dsh-web-app ships
     // "standard"), which is not one of this package's profiles. The card must
     // not turn that id into a selection; the host endpoint still reports it raw.
@@ -173,14 +173,14 @@ async function rpc(method, payload = {}) {
     assert.equal(listed.value.profiles.some(profile => profile.id === freshDefault), false,
       'fresh host default must be a native preset outside this roster (' + freshDefault + ')');
     const settings = ctx.get('settings');
-    const settingsRow = settings.describe().find(row => row.ns === 'oh-my-dsh-slim');
-    assert.ok(settingsRow, 'oh-my-dsh-slim settings namespace must be served');
+    const settingsRow = settings.describe().find(row => row.ns === 'oh-my-opencode-slim-dsh');
+    assert.ok(settingsRow, 'oh-my-opencode-slim-dsh settings namespace must be served');
     const bundledPreset = settingsRow.value.preset;
-    await settings.mutate('oh-my-dsh-slim', [
+    await settings.mutate('oh-my-opencode-slim-dsh', [
       { op: 'set', path: ['presets', bundledPreset, 'oracle', 'provider'], value: 'smoke-p' },
       { op: 'set', path: ['presets', bundledPreset, 'oracle', 'model'], value: 'smoke-bundled-save' },
     ], settingsRow.revision);
-    const bundledAfter = settings.describe().find(row => row.ns === 'oh-my-dsh-slim');
+    const bundledAfter = settings.describe().find(row => row.ns === 'oh-my-opencode-slim-dsh');
     assert.equal(bundledAfter.value.presets[bundledPreset].oracle.provider, 'smoke-p');
     assert.equal(bundledAfter.value.presets[bundledPreset].oracle.model, 'smoke-bundled-save');
     console.log('WEB_BUNDLED_SETTINGS_SAVE_PASS');
@@ -201,7 +201,7 @@ async function rpc(method, payload = {}) {
     assert.equal((await presets.resolve(second.id)).id, second.id);
     const refusedDefault = await rpc('profile-delete', { id: first.id, expectedRevision: saved.value.revision });
     assert.equal(refusedDefault.ok, false); assert.equal(refusedDefault.error.code, 'PROFILE_IS_DEFAULT');
-    const refusedBundled = await rpc('profile-delete', { id: 'oh-my-dsh-slim', expectedRevision: 'x' });
+    const refusedBundled = await rpc('profile-delete', { id: 'oh-my-opencode-slim-dsh', expectedRevision: 'x' });
     assert.equal(refusedBundled.ok, false); assert.equal(refusedBundled.error.code, 'PROFILE_UNSUPPORTED');
     const deleted = await rpc('profile-delete', { id: second.id, expectedRevision: second.revision });
     assert.equal(deleted.ok, true, JSON.stringify(deleted)); assert.equal(deleted.value.id, second.id);
@@ -225,12 +225,12 @@ async function rpc(method, payload = {}) {
     const restartUrl = new URL(resolveAuthUrl(ctx, `http://127.0.0.1:${port}/`));
     const nextExchange = await request(restartUrl.pathname + restartUrl.search, { method: 'GET' }); assert.equal(nextExchange.status, 303); cookie = nextExchange.headers['set-cookie'][0].split(';')[0];
     const persisted = await rpc('profile-list'); assert.equal(persisted.ok, true); assert.equal(persisted.value.defaultProfileId, first.id); assert.equal(persisted.value.profiles.find(p => p.id === first.id).revision, saved.value.revision);
-    const bundledRestart = ctx.get('settings').describe().find(row => row.ns === 'oh-my-dsh-slim');
-    assert.ok(bundledRestart, 'oh-my-dsh-slim settings namespace survives restart');
+    const bundledRestart = ctx.get('settings').describe().find(row => row.ns === 'oh-my-opencode-slim-dsh');
+    assert.ok(bundledRestart, 'oh-my-opencode-slim-dsh settings namespace survives restart');
     assert.equal(bundledRestart.value.presets[bundledRestart.value.preset].oracle.model, 'smoke-bundled-save');
     console.log('WEB_BUNDLED_SETTINGS_RESTART_PASS');
     console.log('WEB_PROFILE_HTTP_RESTART_PASS');
-    const owner = [...ctx.get('loader').entries()].find(entry => entry.options.id === 'oh-my-dsh-slim');
+    const owner = [...ctx.get('loader').entries()].find(entry => entry.options.id === 'oh-my-opencode-slim-dsh');
     assert.ok(owner?.fiber, 'companion owner fiber unavailable'); await owner.fiber.dispose();
     const removed = await request('/omds/profile-list', { body: { type: 'client-request', rpcId: 'removed', method: 'profile-list', payload: {} } }); assert.notEqual(removed.status, 200);
     console.log('WEB_OMDS_ROUTE_DISPOSAL_PASS');

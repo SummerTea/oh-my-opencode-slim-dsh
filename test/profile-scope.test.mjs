@@ -19,7 +19,7 @@ test('request and created listeners reject foreign preset composition scopes inc
   },
  });
  apply(make('bundled'), {}); apply(make('a', 'a'), { profileId: 'a' }); apply(make('b', 'b'), { profileId: 'b' }); apply(make('c', 'c'), { profileId: 'c' });
- const agent = (composition, extra = {}) => ({ ...extra, ctx: { composition }, session: { header: { origin: 'subagent', delegationDepth: 1 }, ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-dsh-slim-role:oracle.', mode: 'continuable' } }] } });
+ const agent = (composition, extra = {}) => ({ ...extra, ctx: { composition }, session: { header: { origin: 'subagent', delegationDepth: 1 }, ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'Internal role id: oh-my-opencode-slim-dsh-role:oracle.', mode: 'continuable' } }] } });
  const run = payload => requestHandlers.reduceRight((next, handler) => () => handler(payload, next), async () => ({ temperature: 0.4, reasoningEffort: 'high' }))();
  const [a, b] = await Promise.all([run({ agent: agent('a') }), run({ agent: agent('b') })]);
  assert.equal(a.temperature, 0.2); assert.equal(b.temperature, 0.8);

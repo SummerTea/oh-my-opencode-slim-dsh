@@ -200,8 +200,11 @@ test('bundled skills directory matches ported allowlist and drops reflect/oh-my-
     assert.ok(parsed.description.length > 0, `${name} must have a non-empty description`);
     assert.ok(parsed.content.length > 0, `${name} must have a non-empty markdown body`);
 
+    // Since the 0.11.0 rename the project's own package name contains "opencode", so the
+    // upstream-reference guard strips our own name before looking for leftover upstream text.
+    const withoutOwnName = raw.split(JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'package.json'), 'utf8')).name).join('');
     assert.equal(
-      /opencode|@librarian|@observer|@council/i.test(raw),
+      /opencode|@librarian|@observer|@council/i.test(withoutOwnName),
       false,
       `${name} has stale upstream reference`,
     );
@@ -326,7 +329,7 @@ test('bundled-skills apply() registers at rank 600, loads full content, and inva
   assert.equal(registered.length, 0);
 });
 
-test('bundled skills stay isolated to oh-my-dsh-slim preset scope and respect user overrides', async () => {
+test('bundled skills stay isolated to oh-my-opencode-slim-dsh preset scope and respect user overrides', async () => {
   const harness = createScopedSkillHarness();
   const omdsPresetScope = harness.newScope();
   const standardPresetScope = harness.newScope();
@@ -336,7 +339,7 @@ test('bundled skills stay isolated to oh-my-dsh-slim preset scope and respect us
   const { ctx: presetCtx } = harness.makeCtx(omdsPresetScope);
   applyBundledSkills(presetCtx);
 
-  // oh-my-dsh-slim session sees all 9 bundled skills
+  // oh-my-opencode-slim-dsh session sees all 9 bundled skills
   const { ctx: omdsCtx } = harness.makeCtx(omdsSessionScope);
   const omdsSnap = await omdsCtx.skills.snapshot({ scope: omdsSessionScope });
   assert.deepEqual(

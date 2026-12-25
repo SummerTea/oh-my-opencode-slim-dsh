@@ -10,12 +10,12 @@ import { hostImport } from '../preset/bridge.js';
  */
 export async function registerProfileTransport(child, handler, importHost = hostImport) {
   let active = true;
-  child.effect(() => () => { active = false; }, 'oh-my-dsh-slim: transport import lifetime');
+  child.effect(() => () => { active = false; }, 'oh-my-opencode-slim-dsh: transport import lifetime');
   const { HostConnectionService } = await importHost(child, '@deepseek-ai/dsh-client-connection');
   if (!active) return;
   const register = HostConnectionService?.prototype?.register;
   if (typeof register !== 'function') {
-    throw new Error('oh-my-dsh-slim: host connection does not expose its native RPC registration method');
+    throw new Error('oh-my-opencode-slim-dsh: host connection does not expose its native RPC registration method');
   }
   return register.call(child.connection, child, '/omds', handler);
 }

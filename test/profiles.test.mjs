@@ -5,13 +5,13 @@ import { bindProfileContext, loadConfig } from '../npm-package/preset/config.js'
 import { fitFilterToKnown, resolveRole } from '../npm-package/preset/roles.js';
 
 function fixture() {
-  const entry = { options: { id: 'oh-my-dsh-slim-profiles', config: { unrelated: { preserve: true }, profiles: {} } } };
+  const entry = { options: { id: 'oh-my-opencode-slim-dsh-profiles', config: { unrelated: { preserve: true }, profiles: {} } } };
   let lock = Promise.resolve();
   const editor = { entries: () => [entry], edit: (row, change) => {
     const operation = lock.then(() => { row.options.config = change(structuredClone(row.options.config)); });
     lock = operation.catch(() => {}); return operation;
   } };
-  const registry = { defaultId: 'oh-my-dsh-slim', resolve: async id => ({ id }) };
+  const registry = { defaultId: 'oh-my-opencode-slim-dsh', resolve: async id => ({ id }) };
   const settings = { describe: () => [{ ns: 'agent-preset-registry', revision: 'r1' }], mutate: async (ns, operations, revision) => { assert.equal(ns, 'agent-preset-registry'); assert.equal(revision, 'r1'); assert.deepEqual(operations[0].path, ['selectedDefault']); registry.defaultId = operations[0].value; } };
   const endpoints = makeProfileEndpoints({ agentPresets: registry, getEditor: () => editor, getSettings: () => settings });
   const context = id => { const ctx = { get: key => key === 'omdsProfiles' ? { read: id => entry.options.config.profiles[id]?.config } : undefined }; bindProfileContext(ctx, id); return ctx; };
@@ -59,7 +59,7 @@ test('native default outside this roster is reported raw and marks no profile', 
   registry.defaultId = 'standard';
   const list = await endpoints.list();
   assert.equal(list.defaultProfileId, 'standard');
-  assert.equal(list.profiles.find(profile => profile.id === 'oh-my-dsh-slim').isDefaultForNewSessions, false);
+  assert.equal(list.profiles.find(profile => profile.id === 'oh-my-opencode-slim-dsh').isDefaultForNewSessions, false);
   assert.equal(list.profiles.every(profile => profile.isDefaultForNewSessions === false), true);
 });
 test('none does not reach stock child preflight and restrictions exclude unknown/local names', async () => {
@@ -98,7 +98,7 @@ test('delete removes one custom profile and leaves its neighbours untouched', as
 
 test('delete refuses the bundled preset and foreign native ids', async () => {
   const { endpoints } = fixture();
-  await assert.rejects(endpoints.delete({ id: 'oh-my-dsh-slim', expectedRevision: 'r' }), error => error.code === 'PROFILE_UNSUPPORTED');
+  await assert.rejects(endpoints.delete({ id: 'oh-my-opencode-slim-dsh', expectedRevision: 'r' }), error => error.code === 'PROFILE_UNSUPPORTED');
   // 0.2.x hosts ship "standard" as their native default; it has no record here.
   await assert.rejects(endpoints.delete({ id: 'standard', expectedRevision: 'r' }), error => error.code === 'PROFILE_UNSUPPORTED');
 });
@@ -111,7 +111,7 @@ test('delete refuses the new-session default until another profile takes over', 
   assert.ok((await endpoints.list()).profiles.some(profile => profile.id === a.id));
   // Switching the default back makes the same deletion succeed — both sides of
   // the guard, not just the refusal.
-  await endpoints.setDefault({ profileId: 'oh-my-dsh-slim' });
+  await endpoints.setDefault({ profileId: 'oh-my-opencode-slim-dsh' });
   assert.deepEqual(await endpoints.delete({ id: a.id, expectedRevision: a.revision }), { id: a.id, displayName: 'Default' });
 });
 

@@ -85,7 +85,7 @@ test('macOS uppercase Resources/app.asar anchor resolves case-insensitively whil
 });
 
 test('rc.2 own events identify a cold-resumed fork, not its parent role', () => {
-  const descriptor = role => ({ type: 'subagent/descriptor', data: { persona: 'oh-my-dsh-slim-role:' + role + '.' } });
+  const descriptor = role => ({ type: 'subagent/descriptor', data: { persona: 'oh-my-opencode-slim-dsh-role:' + role + '.' } });
   const events = [descriptor('oracle'), descriptor('fixer')];
   assert.equal(roleIdForAgent({ session: { ownEvents: () => events.slice(1) } }), 'fixer');
   assert.equal(roleIdForAgent({ session: { inheritedEventCount: 1, snapshotEvents: from => events.slice(from) } }), 'fixer');
@@ -105,7 +105,7 @@ test('metadata lookup failure retains upstream fail-open effort validation', asy
   applyRoleRequests({ effect: callback => callback(), on: (event, fn) => { if (event === 'agent/request') listener = fn; },
     get: () => ({ resolveModelInfo: async () => { throw abort; } }) });
   const output = await listener({ agent: { session: { header: { origin: 'subagent' },
-    ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'oh-my-dsh-slim-role:oracle.' } }] } } },
+    ownEvents: () => [{ type: 'subagent/descriptor', data: { persona: 'oh-my-opencode-slim-dsh-role:oracle.' } }] } } },
     async () => ({ provider: 'unique-cancel-provider', model: 'm' }));
   const { loadConfig } = await import('../npm-package/preset/config.js');
   assert.equal(output.reasoningEffort, loadConfig().roles.oracle.effort);
