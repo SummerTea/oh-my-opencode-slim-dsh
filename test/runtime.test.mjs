@@ -170,7 +170,11 @@ for (const scoped of [false, true]) test(`actual stock registration keeps role d
   const childOptions = { provider: 'p', model: 'm', reasoningEffort: 'high', maxTokens: 100 };
   const requests = [];
   const activations = [];
+  // 0.4.0 reads the calling agent's live selection (`parent.model.current()`)
+  // instead of the delegation-time options, so the fake parent carries both.
+  const parentSelection = { provider: 'parent-provider', model: 'parent-model' };
   const parent = { id: parentId, options: { provider: 'parent-provider', model: 'parent-model' },
+    model: { current: () => parentSelection },
     ctx: { scope: compositionScope, get: key => key === 'tools' ? { view: scope => { assert.equal(scope, compositionScope); return { restrictableNames: new Set(['read', 'write', 'edit', 'pwsh']) }; } } : undefined } };
   const originalGet = ctx.get;
   ctx.get = function (key) { return key === 'llm' ? { resolveCallConfig: async () => {} } : originalGet.call(this, key); };

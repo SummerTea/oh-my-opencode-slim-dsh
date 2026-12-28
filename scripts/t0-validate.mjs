@@ -84,7 +84,8 @@ check(hostVerdict('0.2.2-rc.4').status === 'ok', 'gate admits the verified 0.2.2
 check(hostVerdict('0.2.3-rc.1').status === 'ok', 'gate admits 0.2.3 prereleases inside the range');
 check(hostVerdict('0.3.0-rc.2').status === 'ok', 'gate admits the verified 0.3.0 prerelease');
 check(hostVerdict('0.3.1-rc.1').status === 'ok', 'gate admits 0.3.1 prereleases inside the range');
-check(hostVerdict('0.4.0-rc.1').status === 'unverified', 'gate warns fail-open on the 0.4 line');
+check(hostVerdict('0.4.0-rc.1').status === 'ok', 'gate admits the verified 0.4.0 prerelease');
+check(hostVerdict('0.4.1-rc.1').status === 'unverified', 'gate warns fail-open above the 0.4.0 line');
 
 // --------------------------------------------------- published file surface
 const files = pkgManifest.files ?? [];

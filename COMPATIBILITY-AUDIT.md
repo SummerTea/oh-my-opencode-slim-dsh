@@ -197,3 +197,59 @@ These are correction implementation and isolated acceptance results, not a promi
     `codebase-design` (`fast-generic` ships `skills: []`, so the automatic `skill` deny applied).
   - Not covered by this check: the six installed-host smokes, the `/omds` HTTP transport sentinels,
     model reroute-on-switch, MCP scopes, and any browser-level rendering beyond the slot registration.
+
+## DSH 0.4.0-rc.1 Upgrade Audit (v0.12.0)
+
+Scope: this release only widens the host gate and repairs the harness. No module under
+`npm-package/preset/` or `npm-package/client/` changed.
+
+- **Release delta reviewed**: `docs/upgrade-guide/` from the installed 0.4.0-rc.1 package, walking
+  `v0.3.0-rc.4` → `v0.4.0-alpha.1` → `v0.4.0-alpha.2` → `v0.4.0-alpha.3` (the last host line this
+  package claimed was `0.3.0-rc.4`). Surfaces this package touches and their verdicts:
+  - `subagent-results`, `tool-registry-selector`, `agent-factory-start`, `agent-request-finish-event`:
+    not used — the preset rides the host's own `tool-subagent` and never re-declares either row.
+  - `agent-carrier` (`scopeTarget`), `subagent-parent-options` (`parentAgentOptionsForDelegation`):
+    neither export is imported here; `subagent-roles.js` already reads `agent.model.current()`.
+  - `cordis-event-options`: the only boolean `prepend` in the tree was in the model-switch smoke, fixed
+    this pass. Plugin code already passes `{ global: true }`.
+  - `cordis-std-timer`: no row injects `timer`; the preset's injections are `agentPresets`, `loader`,
+    `settings`, `connection`, `webServer`, `configEditor`.
+  - `agent-loop-create`, `cordis-associate-colon`, `llm-type-map-declarations`, `auxiliary-models`,
+    `input-trigger`, `client-commands`, `team-menu-default`, `transcript-width-variables`,
+    `workspace-*`, `session-search*`, `ptc-remove-execution-mode`, `job-registry-detach`,
+    `compaction-*`, `credentials-required-at-startup`: no matching use in this package (no
+    `ctx.agentLoop.create`, no associated-key literals, no `outputSchema`, no compaction or
+    workspace wiring, no client transcript content).
+  - `workflow-ralph-removal` (v0.3.0-rc.3): reaches this package only through the audit table, which
+    still listed `tool-workflow` / `workflow-ptc` as deliberate absences; dropped.
+- **Host gate**: `HOST_RANGE` gains `>=0.4.0-0 <0.4.1-0`, `MAX_HOST_VERSION_EXCLUSIVE` is
+  `0.4.1-0`, and `VERIFIED_HOST_VERSIONS` is
+  `['0.4.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5',
+  '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']`. `t0` and `test/host-version.test.mjs` keep the runtime
+  gate and the npm-facing span pinned together; `hostVerdict('0.4.0-rc.1')` is `ok` and
+  `hostVerdict('0.4.1-rc.1')` is `unverified`.
+- **Host-row audit against the real host** (`DSH_HOST_REFERENCE_DIR=/tmp/dsh-host/node_modules`,
+  `@deepseek-ai/dsh@0.4.0-rc.1`): 16 identical rows, 1 listed divergence (`tool-fs` `applyPatch`),
+  2 listed absences (`tool-subagent`, `tool-subagent-fork`), 1 host default-off. Every shared row
+  still resolves to the same config as the host base, so no preset row was renamed or re-valued in
+  this release.
+- **Verified checks in this pass** (`@deepseek-ai/dsh@0.4.0-rc.1`, Node `v24.24.0`):
+  - `node scripts/t0-validate.mjs` → `T0 OK`.
+  - `node --test test/*.test.mjs` with `DSH_HOST_REFERENCE_DIR` → 156 tests, 156 pass, 0 fail,
+    0 skipped.
+  - All six zero-model installed-host smokes pass: `host-smoke`, `role-composition-smoke`,
+    `model-switch-smoke`, `real-role-row-smoke`, `web-host-smoke`, and
+    `OMDS_SYMLINK_ANCHOR=1 web-host-smoke` (`/omds` auth fence, profile HTTP routes, bundled settings
+    save/restart, route disposal).
+  - Same tree re-run against `@deepseek-ai/dsh@0.3.0-rc.4`: `host-smoke` and `model-switch-smoke`
+    pass, so the harness changes are line-neutral rather than 0.4-only.
+- **Environment findings that are not plugin defects**:
+  - DSH 0.4.0 imports `node:module.stripTypeScriptTypes`, so the host needs Node
+    `^24.22.3 || >=26.13.1`. Node 22.9 fails inside the host (`ptc-runtime` import).
+  - The desktop app's bundled Electron/Node is code-signed, so loading this repository's
+    `@deepseek-ai/node-addon-system-darwin-arm64` from an npm-installed host under `/tmp` fails with
+    a Team ID mismatch. Run the smokes with an unsigned Node 24 of the same version line instead.
+  - `host-smoke` booted base rows only, while `tool-cordis` injects `cordisInspect` from
+    `cordis-host-runner` — a row the web bundle (the composition this preset targets, and the one
+    whose stock presets also carry `tool-cordis`) mounts. The smoke now mounts it; the failure
+    reproduced on 0.3.0-rc.4, so it predates this release.

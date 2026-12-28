@@ -36,6 +36,12 @@ const hostImport = name => import(pathToFileURL(requireHost.resolve(name)).href)
   const rows = yaml.load(fs.readFileSync(path.join(baseDir, 'cordis.patch.yml'), 'utf8'), { schema: yaml.JSON_SCHEMA.extend(JsExpr) }).flatMap(p => p.insert ?? []);
   const disabled = new Set(['session-title-llm', 'session-query-sqlite', 'hmr']);
   for (const row of rows) if (disabled.has(row.id)) row.disabled = true;
+  // The preset composes `tool-cordis` (a row the web composition's stock presets
+  // also carry), and that tool injects `cordisInspect`, which only
+  // `cordis-host-runner` provides. A base-only boot leaves the tool waiting for
+  // its service and reports the whole preset broken, so mirror the web bundle
+  // this preset targets instead of pretending the base composition is complete.
+  rows.push({ id: 'cordis-host-runner', name: '@deepseek-ai/dsh-cordis-host-runner' });
   const configPath = path.join(temporary, 'smoke.yml');
   fs.writeFileSync(configPath, yaml.dump(rows));
   const packageDir = path.resolve(__dirname, '../npm-package');

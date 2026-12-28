@@ -7,6 +7,43 @@ package releases where applicable.
 Entries below 0.11.0 keep the package name that was current at the time
 (`oh-my-dsh-slim`); the rename is recorded in the 0.11.0 section.
 
+## [0.12.0] — DSH 0.4.0-rc.1 compatibility
+
+- **Host range**: admission is now `[0.2.0-rc.2, 0.4.1-0)`. `HOST_RANGE` gains a
+  `>=0.4.0-0 <0.4.1-0` branch for `engines.dsh` and the nine `@deepseek-ai/*` peers,
+  `MAX_HOST_VERSION_EXCLUSIVE` moves to `0.4.1-0`, and `VERIFIED_HOST_VERSIONS` starts with
+  `0.4.0-rc.1`. A host at or above `0.4.1-0` warns and proceeds fail-open; hosts below
+  `0.2.0-rc.2` are still rejected.
+- **Host-row audit**: dropped the `tool-workflow` and `workflow-ptc` absence entries. DSH 0.3.0
+  removed the workflow/Ralph engine, so the host no longer hands those rows to the agent plane and
+  the audit's stale-bookkeeping check failed the build (`scripts/audit-host-rows.mjs` and the
+  fixture in `test/host-row-audit.test.mjs`).
+- **Model-switch smoke**: `{ prepend: true }` replaces the boolean third argument, which Cordis 0.4
+  no longer reads. A boolean now registers in ordinary order, which placed the observer behind the
+  role row and hid the route/cap override it exists to assert (`test/model-switch-smoke.cjs`).
+- **Host smoke composition**: the smoke mounts `cordis-host-runner` next to the base rows. The
+  preset's `tool-cordis` row injects `cordisInspect`, which only that row provides, so a base-only
+  boot reported the whole preset broken — on 0.3.0-rc.4 and 0.4.0-rc.1 alike, i.e. not a 0.4.0
+  regression (`test/host-smoke.cjs`).
+- **Stock-apply seam**: the runtime test's fake parent exposes `model.current()`, because 0.4.0
+  reads the calling agent's live selection instead of the delegation-time options
+  (`test/runtime.test.mjs`).
+- **Unchanged plugin behaviour**: no file under `npm-package/preset/` or `npm-package/client/`
+  changed. Role route/effort/cap resolution, the `/omds` profile routes, the settings card and the
+  five role tools behave identically on the 0.3 and 0.4 lines; `subagent-roles.js` already read
+  routes through `agent.model.current()`, so the 0.4 removal of `parentAgentOptionsForDelegation`
+  needed no code change.
+- **Node requirement**: DSH 0.4.0 needs Node `^24.22.3 || >=26.13.1`
+  (`node:module.stripTypeScriptTypes`). Installed-host smokes on that line must run on such a runtime;
+  0.2 and 0.3 hosts keep their own floors.
+- **Verified in this pass**: `node scripts/t0-validate.mjs` → `T0 OK` with the host-row audit
+  (16 identical, 1 listed divergence, 2 listed absences, 1 host default-off);
+  `node --test test/*.test.mjs` with `DSH_HOST_REFERENCE_DIR` → 156 tests, 156 pass, 0 skipped; all
+  six zero-model installed-host smokes (`host`, `role-composition`, `model-switch`, `real-role-row`,
+  `web-host`, and `OMDS_SYMLINK_ANCHOR=1 web-host`) pass against
+  `@deepseek-ai/dsh@0.4.0-rc.1` under Node 24.24.0, and `host` + `model-switch` also pass against
+  `@deepseek-ai/dsh@0.3.0-rc.4` with the same tree.
+
 ## [0.11.0] — Renamed to oh-my-opencode-slim-dsh
 
 - **Package identity**: both manifests now name `oh-my-opencode-slim-dsh` (repository

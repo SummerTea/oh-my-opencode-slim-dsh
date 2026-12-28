@@ -6,7 +6,7 @@
 # $DSH_HOME/.agent-presets and nothing is copied at runtime.
 #
 # Install:
-#   dsh plugin --profile <non-desktop-profile> add oh-my-opencode-slim-dsh@0.11.0
+#   dsh plugin --profile <non-desktop-profile> add oh-my-opencode-slim-dsh@0.12.0
 # Use this spec from this repository (SummerTea/oh-my-opencode-slim-dsh); before release,
 # install an explicitly reviewed commit, never a moving development branch.
 # Desktop installs/updates are managed only through its plugin manager.

@@ -81,6 +81,9 @@ const log = (...args) => console.log('[model-switch-smoke]', ...args);
 
     let notify;
     const observed = [];
+    // DSH 0.4.0 dropped the boolean `prepend` shorthand: a bare `true` now
+    // registers in ordinary order, which puts this observer AFTER the role row
+    // and hides the override it exists to assert.
     ctx.on('agent/request', async (payload, next) => {
       const own = payload.agent?.session?.ownEvents?.() ?? [];
       if (!own.some((event) => event.type === 'subagent/descriptor')) return next();
@@ -90,7 +93,7 @@ const log = (...args) => console.log('[model-switch-smoke]', ...args);
       const resolve = notify; notify = undefined;
       if (resolve) resolve(seen);
       throw new Error('MODEL_SWITCH_STOP');
-    }, true);
+    }, { prepend: true });
 
     await new Promise((resolve, reject) => {
       ctx.inject(['llm', 'agents', 'subagents', 'systemPrompt'], async (c) => {

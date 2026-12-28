@@ -53,8 +53,6 @@ const DIVERGENCES = [
 const ABSENCES = [
   { id: 'tool-subagent', reason: 'generic spawn stays off; only the five specialist role tools are exposed' },
   { id: 'tool-subagent-fork', reason: 'fork stays off; only the five specialist role tools are exposed' },
-  { id: 'tool-workflow', reason: 'the workflow engine stays off, as in the 0.5.3 agent plane' },
-  { id: 'workflow-ptc', reason: 'the workflow engine stays off, as in the 0.5.3 agent plane' },
 ];
 
 /** Reference host node_modules root, or undefined when none is installed here. */

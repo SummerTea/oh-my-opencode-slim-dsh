@@ -49,16 +49,19 @@ node --expose-internals test/host-smoke.cjs               # also role-compositio
 
 ## Host-version gate
 
-The runtime gate lives in `npm-package/lib/host-version.js` and admits `[0.2.0-rc.2, 0.4.0-0)`
+The runtime gate lives in `npm-package/lib/host-version.js` and admits `[0.2.0-rc.2, 0.4.1-0)`
 including prereleases (matching DSH's `includePrerelease: true`). The manifests declare `HOST_RANGE`
 instead, which spells out one branch per supported release line
-(`>=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0`):
+(`>=0.2.0-rc.2 <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <0.4.1-0`):
 plain semver silently drops a prerelease whose `[major, minor, patch]` tuple carries no prerelease
 comparator, so the single-span form made `0.2.1-rc.*`, `0.2.2-rc.*` and `0.3.0-*` hosts fail peer
 resolution. `t0` and `test/host-version.test.mjs` keep the two forms pinned together.
 
-Hosts older than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open,
+Hosts older than `0.2.0-rc.2` are rejected; hosts at or above `0.4.1-0` warn and proceed fail-open,
 relying on runtime capability checks. Record tested builds in `VERIFIED_HOST_VERSIONS`.
+
+DSH 0.4.0 requires Node `^24.22.3 || >=26.13.1` (`node:module.stripTypeScriptTypes`); the repo's
+default shell Node must meet that or the installed-host smokes fail inside the host, not in this package.
 
 ## Hard-won constraints (don't regress)
 
@@ -90,5 +93,5 @@ relying on runtime capability checks. Record tested builds in `VERIFIED_HOST_VER
 Read-only dependency source repositories are available under
 `.slim/clonedeps/repos/` for inspection. Do not edit these clones.
 
-- `.slim/clonedeps/repos/deepseek-ai__deepseek-harness/` — `deepseek-ai/deepseek-harness` at `dsh-v0.3.0-rc.2`; core host source used by this project.
+- `.slim/clonedeps/repos/deepseek-ai__deepseek-harness/` — `deepseek-ai/deepseek-harness` at `dsh-v0.4.0-rc.1`; core host source used by this project.
 - `.slim/clonedeps/repos/alvinunreal__oh-my-opencode-slim/` — `alvinunreal/oh-my-opencode-slim` at `v3.0.9`; upstream agent/skill/workflow reference.

@@ -1,6 +1,6 @@
 # oh-my-opencode-slim-dsh
 
-**oh-my-opencode-slim-dsh · 0.11.0 · DSH 0.2 / 0.3 compatibility line**
+**oh-my-opencode-slim-dsh · 0.12.0 · DSH 0.2 / 0.3 / 0.4 compatibility line**
 
 A port of [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim)'s specialist
 subagent delegation for [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (DSH):
@@ -8,14 +8,15 @@ an orchestrator plus five enabled specialist roles, delivered as a **declarative
 preset**. It mounts from the plugin bundle; it is not a standalone application or a preset
 directory to copy.
 
-> **Host range: `>=0.2.0-rc.2 <0.4.0-0`; tested hosts: DSH 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.1, 0.2.2-rc.4 (full zero-model matrix), and 0.3.0-rc.2 (unit suite + all 6 zero-model installed-host smokes); 0.3.0-rc.4 was exercised live on the macOS desktop app (mount, five role tools, four delegations across two roles, settings card). DSH 0.2.2-rc.3 was additionally exercised on the official desktop with three live delegations.** Admission covers
-> `[0.2.0-rc.2, 0.4.0-0)` including prereleases (matching DSH's `includePrerelease: true`). Hosts older
-> than `0.2.0-rc.2` are rejected; hosts at or above `0.4.0-0` warn and proceed fail-open, relying on
+> **Host range: `>=0.2.0-rc.2 <0.4.1-0`; tested hosts: DSH 0.2.0-rc.2, 0.2.1-rc.2, 0.2.1-rc.3, 0.2.1-rc.5, 0.2.2-rc.1, 0.2.2-rc.4 (full zero-model matrix), 0.3.0-rc.2 (unit suite + all 6 zero-model installed-host smokes), 0.3.0-rc.4 (live on the macOS desktop app: mount, five role tools, four delegations across two roles, settings card; all 6 installed-host smokes re-run), and 0.4.0-rc.1 (T0 with host-row audit, 156/156 unit tests with no host-reference skips, and all 6 zero-model installed-host smokes). DSH 0.2.2-rc.3 was additionally exercised on the official desktop with three live delegations.** Admission covers
+> `[0.2.0-rc.2, 0.4.1-0)` including prereleases (matching DSH's `includePrerelease: true`). Hosts older
+> than `0.2.0-rc.2` are rejected; hosts at or above `0.4.1-0` warn and proceed fail-open, relying on
 > runtime capability checks. The manifests declare the same set as one branch per release line, so a
 > prerelease host satisfies the `@deepseek-ai/*` peers instead of failing peer resolution.
-> Upgrade policy: retain compatibility within the 0.2 / 0.3 lines while the
-> required APIs remain available; verify new host releases before claiming support.
-> The 0.4 line requires a separate review.
+> Upgrade policy: retain compatibility within the 0.2 / 0.3 / 0.4 lines while the required APIs remain
+> available; verify new host releases before claiming support.
+> **DSH 0.4.0 needs Node `^24.22.3 || >=26.13.1`** (`node:module.stripTypeScriptTypes`); installed-host
+> smokes on that line fail inside the host on an older Node, not in this package.
 > **DSH ≤0.1.5: stay on `oh-my-dsh-slim@0.5.3`** (the pre-rename package name). Hosts between that line and rc.2 must upgrade DSH.
 > 0.6.1 passed 101 automated tests, six base-composition installed-host smoke sentinels, and the five
 > web-composition transport sentinels; the web smoke was independently reproduced on a plain npm/CLI
@@ -25,6 +26,17 @@ directory to copy.
 
 Persona text is adapted from oh-my-opencode-slim (MIT © 2025 alvinunreal), with attribution
 retained. See [LICENSE](./LICENSE). 中文版见 [README.zh.md](./README.zh.md).
+
+> **0.12.0 (2026-12-28): DSH 0.4.0-rc.1 compatibility.** Widens admission to `[0.2.0-rc.2, 0.4.1-0)` —
+> `engines.dsh` and the nine `@deepseek-ai/*` peers gain a `>=0.4.0-0 <0.4.1-0` branch, and a host at or
+> above `0.4.1-0` now warns fail-open — and records `0.4.0-rc.1` in `VERIFIED_HOST_VERSIONS`. Two harness
+> updates keep the suite honest on that line: the model-switch smoke passes `{ prepend: true }`, because
+> Cordis 0.4 no longer reads the boolean shorthand, and the host smoke mounts `cordis-host-runner` so the
+> preset's `tool-cordis` row finds `cordisInspect` as it does in the web composition this preset targets
+> (that smoke failed the same way on 0.3.0-rc.4, before this release). The `tool-workflow` /
+> `workflow-ptc` audit absences are gone: DSH removed the workflow engine in 0.3.0. No plugin logic
+> changed — role route/effort/cap resolution, the `/omds` profile routes, the settings card and the five
+> role tools behave identically on both lines.
 
 > **0.11.0 (2026-12-25): renamed to `oh-my-opencode-slim-dsh`.** The package name, the three bundle rows,
 > the bundled preset id, the settings namespace and the user config file all moved off `oh-my-dsh-slim`, so
@@ -205,7 +217,7 @@ claim completion from an interim report.
 The desktop App exclusively manages its `desktop` profile. Install/update/remove through its plugin manager, **not** `dsh plugin --profile desktop`. Enter this pinned package spec:
 
 ```text
-oh-my-opencode-slim-dsh@0.11.0
+oh-my-opencode-slim-dsh@0.12.0
 ```
 
 Install by exact version from the release notes rather than a moving tag, and never substitute a
@@ -216,7 +228,7 @@ Releases up to 0.10.0 were published under the old package name `oh-my-dsh-slim`
 The CLI commands below apply only to non-desktop-managed profiles:
 
 ```bash
-dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.11.0
+dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.12.0
 ```
 
 For a local checkout instead, install the repository root — its export map serves the same modules

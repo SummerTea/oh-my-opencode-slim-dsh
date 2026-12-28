@@ -18,20 +18,21 @@ import { hostBaseUrl } from '../preset/bridge.js';
 
 /** Minimum host for this declarative preset line. */
 export const MIN_HOST_VERSION = '0.2.0-rc.2';
-export const MAX_HOST_VERSION_EXCLUSIVE = '0.4.0-0';
+export const MAX_HOST_VERSION_EXCLUSIVE = '0.4.1-0';
 
 /**
  * The npm/pnpm-facing form of the same range, for `engines.dsh` and the nine
  * `@deepseek-ai/*` peers. Plain semver only lets a prerelease satisfy a range
  * when some comparator carries a prerelease tag on that exact
- * [major, minor, patch] tuple, so `>=0.2.0-rc.2 <0.4.0-0` alone silently
- * excludes every 0.3.0-* build and users hit ERESOLVE. Each branch therefore
- * names one release line we actually support, so its prereleases are admitted.
+ * [major, minor, patch] tuple, so `>=0.2.0-rc.2 <0.4.1-0` alone silently
+ * excludes every 0.3.0-* and 0.4.0-* build and users hit ERESOLVE. Each branch
+ * therefore names one release line we actually support, so its prereleases are
+ * admitted.
  * This cannot cover a prerelease on a future line (for example a hypothetical
  * 0.2.3-rc.1); the runtime gate still admits that build, and these peers are
  * optional, so the mismatch warns instead of blocking the install.
  */
-export const HOST_RANGE = `>=${MIN_HOST_VERSION} <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <${MAX_HOST_VERSION_EXCLUSIVE}`;
+export const HOST_RANGE = `>=${MIN_HOST_VERSION} <0.2.1-0 || >=0.2.1-0 <0.2.2-0 || >=0.2.2-0 <0.3.0-0 || >=0.3.0-0 <0.4.0-0 || >=0.4.0-0 <${MAX_HOST_VERSION_EXCLUSIVE}`;
 
 /**
  * Stable core version of the declarative preset line. Admission uses the
@@ -40,7 +41,7 @@ export const HOST_RANGE = `>=${MIN_HOST_VERSION} <0.2.1-0 || >=0.2.1-0 <0.2.2-0 
 export const DECLARATIVE_PRESET_VERSION = '0.2.0';
 
 /** Exact hosts verified with this line, newest first. */
-export const VERIFIED_HOST_VERSIONS = ['0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2'];
+export const VERIFIED_HOST_VERSIONS = ['0.4.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2'];
 
 /** Highest 0.1.x core version verified with the directory-preset model. */
 export const LAST_DIRECTORY_PRESET_VERSION = '0.1.5-rc.2';

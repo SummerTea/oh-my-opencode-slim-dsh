@@ -38,12 +38,12 @@ function fixtureHost({ toolWebFetch = 'true', planSection = null, interrupt = un
       '      config:',
       `        interrupt: ${interrupt}`,
     ],
-    ...['command-goal', 'skill-filesystem', 'tool-skill', 'tool-subagent', 'tool-subagent-fork', 'tool-workflow', 'workflow-ptc']
+    ...['command-goal', 'skill-filesystem', 'tool-skill', 'tool-subagent', 'tool-subagent-fork']
       .flatMap(id => [`    - id: ${id}`, `      name: '@deepseek-ai/${id}'`]),
   ].join('\n');
   const webRows = [
     ...['tool-web', 'plan-mode', 'tool-ralph', 'tool-plugin-manager', 'command-goal', 'skill-filesystem',
-      'tool-skill', 'tool-subagent', 'tool-subagent-fork', 'tool-workflow', 'workflow-ptc']
+      'tool-skill', 'tool-subagent', 'tool-subagent-fork']
       .flatMap(id => [`- id: ${id}`, '  disabled: true']),
   ].join('\n');
   writeFileSync(join(base, 'cordis.patch.yml'), baseRows + '\n');

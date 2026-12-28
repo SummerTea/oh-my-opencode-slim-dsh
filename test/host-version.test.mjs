@@ -11,15 +11,15 @@ import {
   assertNativePresetRegistry,
 } from '../npm-package/lib/host-version.js';
 
-const range = '>=0.2.0-rc.2 <0.4.0-0';
-const admitted = ['0.2.0-rc.2', '0.2.0-rc.3', '0.2.0-rc.10', '0.2.0', '0.2.1-alpha.5', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1', '0.2.2-rc.1', '0.2.2', '0.2.3-rc.1', '0.2.99', '0.3.0-0', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.1-rc.1', '0.3.99'];
+const range = '>=0.2.0-rc.2 <0.4.1-0';
+const admitted = ['0.2.0-rc.2', '0.2.0-rc.3', '0.2.0-rc.10', '0.2.0', '0.2.1-alpha.5', '0.2.1-rc.1', '0.2.1-rc.2', '0.2.1', '0.2.2-rc.1', '0.2.2', '0.2.3-rc.1', '0.2.99', '0.3.0-0', '0.3.0-rc.1', '0.3.0-rc.2', '0.3.0', '0.3.1-rc.1', '0.3.99', '0.4.0-0', '0.4.0-rc.1', '0.4.0'];
 const older = ['0.1.2-rc.1', '0.1.5-rc.2', '0.1.5', '0.1.6', '0.2.0-alpha.9', '0.2.0-rc.1'];
-const unverified = ['0.4.0-0', '0.4.0-rc.1', '0.4.0', '1.0.0'];
+const unverified = ['0.4.1-0', '0.4.1-rc.1', '0.4.1', '0.5.0-rc.1', '1.0.0'];
 
 test('both manifests declare the bounded upgrade policy for engines and all nine peers', () => {
   assert.equal(MIN_HOST_VERSION, '0.2.0-rc.2');
-  assert.equal(MAX_HOST_VERSION_EXCLUSIVE, '0.4.0-0');
-  assert.deepEqual(VERIFIED_HOST_VERSIONS, ['0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']);
+  assert.equal(MAX_HOST_VERSION_EXCLUSIVE, '0.4.1-0');
+  assert.deepEqual(VERIFIED_HOST_VERSIONS, ['0.4.0-rc.1', '0.3.0-rc.4', '0.3.0-rc.2', '0.2.2-rc.4', '0.2.2-rc.1', '0.2.1-rc.5', '0.2.1-rc.3', '0.2.1-rc.2', '0.2.0-rc.2']);
   for (const file of ['../package.json', '../npm-package/package.json']) {
     const manifest = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
     assert.equal(manifest.engines.dsh, HOST_RANGE);
@@ -35,7 +35,7 @@ test('the npm-facing range admits every supported build without includePrereleas
   // comparator carrying a prerelease tag on its own [major, minor, patch]
   // tuple. Every line we ship support for must therefore have its own branch:
   // otherwise 0.2.1-rc.*, 0.2.2-rc.* and 0.3.0-* hosts hit ERESOLVE.
-  for (const version of [...VERIFIED_HOST_VERSIONS, '0.2.0', '0.2.1', '0.2.2', '0.2.99', '0.3.0', '0.3.99', '0.2.1-alpha.5']) {
+  for (const version of [...VERIFIED_HOST_VERSIONS, '0.2.0', '0.2.1', '0.2.2', '0.2.99', '0.3.0', '0.3.99', '0.4.0', '0.2.1-alpha.5']) {
     assert.equal(semver.satisfies(version, HOST_RANGE), true, version);
   }
   for (const version of [...older, ...unverified]) {
@@ -43,7 +43,7 @@ test('the npm-facing range admits every supported build without includePrereleas
   }
 });
 
-test('effective gate rejects older hosts, admits [0.2.0-rc.2, 0.4.0-0), and warns fail-open above', () => {
+test('effective gate rejects older hosts, admits [0.2.0-rc.2, 0.4.1-0), and warns fail-open above', () => {
   assert.equal(compareSemver('0.2.0-rc.10', '0.2.0-rc.2'), 1);
   assert.equal(compareSemver('0.2.0-rc.2+build.1', '0.2.0-rc.2'), 0);
   for (const version of admitted) {
@@ -65,7 +65,7 @@ test('effective gate rejects older hosts, admits [0.2.0-rc.2, 0.4.0-0), and warn
   assert.equal(hostVerdict('not-a-version').status, 'unknown');
   assert.equal(assertHostCompatible({ version: 'not-a-version' }).status, 'unknown');
   assert.match(hostVerdict('0.1.5').message, /DSH <=0\.1\.5 use oh-my-dsh-slim@0\.5\.3/);
-  assert.doesNotMatch(hostVerdict('0.4.0').message, /expected to be compatible/);
+  assert.doesNotMatch(hostVerdict('0.4.1').message, /expected to be compatible/);
 });
 
 test('hostVerdict status ok matches npm semver with includePrerelease', () => {

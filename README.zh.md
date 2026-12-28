@@ -1,18 +1,20 @@
 # oh-my-opencode-slim-dsh
 
-**oh-my-opencode-slim-dsh · 0.11.0 · DSH 0.2 / 0.3 兼容版本线**
+**oh-my-opencode-slim-dsh · 0.12.0 · DSH 0.2 / 0.3 / 0.4 兼容版本线**
 
 在 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)（DSH）中适配
 [oh-my-opencode-slim](https://github.com/alvinunreal/oh-my-opencode-slim) 的角色委派体系：
 **orchestrator + 5 个启用的专职角色**，交付为从插件组合包挂载的**声明式原生 agent 预设**，
 不是独立应用，也不需要手工复制预设目录。
 
-> **宿主范围：`>=0.2.0-rc.2 <0.4.0-0`；实测宿主：DSH 0.2.0-rc.2、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.1、0.2.2-rc.4（完整零模型矩阵）、0.3.0-rc.2（完整单元测试与全部 6 路零模型已安装宿主 smoke）；0.3.0-rc.4 已在 macOS 桌面 App 上实机验证（挂载、5 个角色工具、两个角色共 4 次委派、设置卡片）。DSH 0.2.2-rc.3 另在官方桌面以 3 路真实委派验证。**
-> 门禁覆盖 `[0.2.0-rc.2, 0.4.0-0)` 并包含预发布版本（与 DSH 的 `includePrerelease: true` 一致）；
-> 低于 `0.2.0-rc.2` 的旧宿主会被拒绝，高于或等于 `0.4.0-0` 的版本会记一条警告并 fail-open 继续启动，
+> **宿主范围：`>=0.2.0-rc.2 <0.4.1-0`；实测宿主：DSH 0.2.0-rc.2、0.2.1-rc.2、0.2.1-rc.3、0.2.1-rc.5、0.2.2-rc.1、0.2.2-rc.4（完整零模型矩阵）、0.3.0-rc.2（完整单元测试与全部 6 路零模型已安装宿主 smoke）、0.3.0-rc.4（macOS 桌面 App 实机验证：挂载、5 个角色工具、两个角色共 4 次委派、设置卡片；并重跑全部 6 路已安装宿主 smoke）、0.4.0-rc.1（T0 含宿主行审计、156/156 单元测试且无宿主跳项、全部 6 路零模型已安装宿主 smoke）。DSH 0.2.2-rc.3 另在官方桌面以 3 路真实委派验证。**
+> 门禁覆盖 `[0.2.0-rc.2, 0.4.1-0)` 并包含预发布版本（与 DSH 的 `includePrerelease: true` 一致）；
+> 低于 `0.2.0-rc.2` 的旧宿主会被拒绝，高于或等于 `0.4.1-0` 的版本会记一条警告并 fail-open 继续启动，
 > 交由运行时能力检查兜底。manifests 里把同一区间按版本线拆成多个分支，预发布宿主才能满足
 > `@deepseek-ai/*` peer 依赖而不是解析失败。
-> 升级策略：所需 API 不变时维持 0.2 / 0.3 版本线兼容，验证新宿主后才宣称实测支持。
+> 升级策略：所需 API 不变时维持 0.2 / 0.3 / 0.4 版本线兼容，验证新宿主后才宣称实测支持。
+> **DSH 0.4.0 要求 Node `^24.22.3 || >=26.13.1`**（依赖 `node:module.stripTypeScriptTypes`）；Node
+> 过旧时已安装宿主 smoke 会失败在宿主内部，而不是本包。
 > **DSH ≤0.1.5 请继续使用 `oh-my-dsh-slim@0.5.3`**（更名前的包名）。中间版本需要升级 DSH。
 > 0.6.1 已通过 101 项自动测试、六项隔离已安装宿主基础组合 smoke，以及 web 组合传输层五项哨兵
 > （web smoke 已在普通 npm/CLI 宿主上独立复现）。用户接受中文待办网页的桌面委派复测为成功；
@@ -20,6 +22,14 @@
 
 Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署名。
 见 [LICENSE](./LICENSE)。English version: [README.md](./README.md)。
+
+> **0.12.0（2026-12-28）：适配 DSH 0.4.0-rc.1。** 门限放宽到 `[0.2.0-rc.2, 0.4.1-0)`
+> （`engines.dsh` 与 9 个 `@deepseek-ai/*` peer 增加 `>=0.4.0-0 <0.4.1-0` 分支，`0.4.1-0` 及以上改为
+> 警告后 fail-open），`VERIFIED_HOST_VERSIONS` 记入 `0.4.0-rc.1`。两处测试夹具跟进新宿主：model-switch
+> smoke 改用 `{ prepend: true }`（Cordis 0.4 不再接受布尔简写），host smoke 补挂 `cordis-host-runner`，
+> 让预设的 `tool-cordis` 行能取到 `cordisInspect`（该 smoke 在 0.3.0-rc.4 上同样报错，并非 0.4.0 引入）；
+> 审计表移除 DSH 0.3.0 已删除的 `tool-workflow` / `workflow-ptc`。插件逻辑未变：角色路由/思考强度/输出上限、
+> `/omds` 资料接口、设置卡片与 5 个角色工具在两条版本线上行为一致。
 
 > **0.11.0（2026-12-25）：更名为 `oh-my-opencode-slim-dsh`。** 包名、三个 bundle 行、内置预设 id、
 > 设置命名空间与用户配置文件都从 `oh-my-dsh-slim` 迁出，以便在 DSH 插件市场上与上游
@@ -165,7 +175,7 @@ Persona 适配自 oh-my-opencode-slim（MIT © 2025 alvinunreal），保留署�
 桌面 App 的 `desktop` profile **只能通过桌面插件管理器管理**，不能使用 `dsh plugin --profile desktop`。在管理器的安装入口填写固定版本：
 
 ```text
-oh-my-opencode-slim-dsh@0.11.0
+oh-my-opencode-slim-dsh@0.12.0
 ```
 
 请按发布说明中的明确版本安装，不要依赖浮动 tag，也不要替换为持续变动的开发分支。
@@ -176,7 +186,7 @@ oh-my-opencode-slim-dsh@0.11.0
 以下 CLI 命令仅适用于非桌面管理的 profile：
 
 ```bash
-dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.11.0
+dsh plugin --profile <profile> add oh-my-opencode-slim-dsh@0.12.0
 ```
 
 本地 checkout 也可——安装仓库根目录即可，其 export map 提供与发布包相同的模块：
